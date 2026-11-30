@@ -178,10 +178,19 @@
     <hr>\
     <<activeTicket>>\
     <<if $pendingIngredient>>\
-        <div class="ticket-box">\
-            <h3>Prepare $pendingIngredient.name</h3>\
+        <div class="ticket-box preparation-summary">\
+            <h3>Prepare $pendingIngredient.name:\
+                <<if $pendingMethod>>\
+                    <<if $pendingMethod.type === "healthy">>\
+                        <span class="cooking-method-type healthy">Healthy choice!</span>\
+                    <<else>>\
+                        <span class="cooking-method-type unhealthy">Unhealthy choice</span>\
+                    <</if>>\
+                <</if>>\
+            </h3>\
             <<if $pendingMethod>>\
-                <p>Method: $pendingMethod.label</p>\
+                <p style="margin-bottom: 8px;">Method: $pendingMethod.label</p>\
+                <p class="preparation-reason">$pendingMethod.reason</p>\
             <<else>>\
                 <p>Choose a preparation method:</p>\
             <</if>>\
@@ -192,10 +201,6 @@
                 <<button `FoodTruck.methodLabel($methodOrder[1], 1)` "PrepareIngredient">><<run FoodTruck.chooseMethod($methodOrder[1])>><</button>>\
             </div>\
         <<else>>\
-            <div class="prep-feedback <<if $pendingMethod.type === 'healthy'>>healthy<<else>>unhealthy<</if>>" role="note">\
-                <strong><<if $pendingMethod.type === "healthy">>Healthy choice!<<else>>Unhealthy choice<</if>></strong>\
-                <p>$pendingMethod.reason</p>\
-            </div>\
             <div id="prep-action" class="prep-action">\
                 <p class="prep-action-label"></p>\
                 <button type="button" class="prep-action-pad">\

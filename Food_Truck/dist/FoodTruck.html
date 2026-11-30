@@ -630,11 +630,6 @@ body {
   height: 86px;
 }
 
-.preparation-screen .prep-feedback {
-  max-height: 96px;
-  overflow-y: auto;
-}
-
 .assembly-screen .ingredient-shelf {
   bottom: 76px;
   max-height: 42%;
@@ -688,6 +683,14 @@ body {
 
 .ticket-box p {
   font-size: 0.9rem;
+}
+
+.preparation-summary .cooking-method-type {
+  font-size: 1.05rem;
+}
+
+.ticket-box .preparation-reason {
+  margin-top: 2px;
 }
 
 .cooking-result-box {
@@ -1123,38 +1126,7 @@ body {
   font-size: 0.85rem;
 }
 
-/* Preparation feedback and micro-actions */
-.prep-feedback {
-  margin: 8px 0;
-  padding: 8px 12px;
-  border: 3px solid;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.prep-feedback strong {
-  display: block;
-  margin-bottom: 2px;
-}
-
-.prep-feedback p {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.25;
-}
-
-.prep-feedback.healthy {
-  background: #e7f8ec;
-  border-color: #16a34a;
-  color: #14532d;
-}
-
-.prep-feedback.unhealthy {
-  background: #fdeaea;
-  border-color: #dc2626;
-  color: #7f1d1d;
-}
-
+/* Preparation micro-actions */
 .prep-action {
   display: flex;
   flex-direction: column;
@@ -3484,10 +3456,19 @@ window.jQuery(document).on(":passagedisplay", function () {
     &lt;hr&gt;\
     &lt;&lt;activeTicket&gt;&gt;\
     &lt;&lt;if $pendingIngredient&gt;&gt;\
-        &lt;div class=&quot;ticket-box&quot;&gt;\
-            &lt;h3&gt;Prepare $pendingIngredient.name&lt;/h3&gt;\
+        &lt;div class=&quot;ticket-box preparation-summary&quot;&gt;\
+            &lt;h3&gt;Prepare $pendingIngredient.name:\
+                &lt;&lt;if $pendingMethod&gt;&gt;\
+                    &lt;&lt;if $pendingMethod.type === &quot;healthy&quot;&gt;&gt;\
+                        &lt;span class=&quot;cooking-method-type healthy&quot;&gt;Healthy choice!&lt;/span&gt;\
+                    &lt;&lt;else&gt;&gt;\
+                        &lt;span class=&quot;cooking-method-type unhealthy&quot;&gt;Unhealthy choice&lt;/span&gt;\
+                    &lt;&lt;/if&gt;&gt;\
+                &lt;&lt;/if&gt;&gt;\
+            &lt;/h3&gt;\
             &lt;&lt;if $pendingMethod&gt;&gt;\
-                &lt;p&gt;Method: $pendingMethod.label&lt;/p&gt;\
+                &lt;p style=&quot;margin-bottom: 8px;&quot;&gt;Method: $pendingMethod.label&lt;/p&gt;\
+                &lt;p class=&quot;preparation-reason&quot;&gt;$pendingMethod.reason&lt;/p&gt;\
             &lt;&lt;else&gt;&gt;\
                 &lt;p&gt;Choose a preparation method:&lt;/p&gt;\
             &lt;&lt;/if&gt;&gt;\
@@ -3498,10 +3479,6 @@ window.jQuery(document).on(":passagedisplay", function () {
                 &lt;&lt;button `FoodTruck.methodLabel($methodOrder[1], 1)` &quot;PrepareIngredient&quot;&gt;&gt;&lt;&lt;run FoodTruck.chooseMethod($methodOrder[1])&gt;&gt;&lt;&lt;/button&gt;&gt;\
             &lt;/div&gt;\
         &lt;&lt;else&gt;&gt;\
-            &lt;div class=&quot;prep-feedback &lt;&lt;if $pendingMethod.type === &#39;healthy&#39;&gt;&gt;healthy&lt;&lt;else&gt;&gt;unhealthy&lt;&lt;/if&gt;&gt;&quot; role=&quot;note&quot;&gt;\
-                &lt;strong&gt;&lt;&lt;if $pendingMethod.type === &quot;healthy&quot;&gt;&gt;Healthy choice!&lt;&lt;else&gt;&gt;Unhealthy choice&lt;&lt;/if&gt;&gt;&lt;/strong&gt;\
-                &lt;p&gt;$pendingMethod.reason&lt;/p&gt;\
-            &lt;/div&gt;\
             &lt;div id=&quot;prep-action&quot; class=&quot;prep-action&quot;&gt;\
                 &lt;p class=&quot;prep-action-label&quot;&gt;&lt;/p&gt;\
                 &lt;button type=&quot;button&quot; class=&quot;prep-action-pad&quot;&gt;\

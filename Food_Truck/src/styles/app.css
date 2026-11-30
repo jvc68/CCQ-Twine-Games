@@ -524,11 +524,6 @@ body {
   height: 86px;
 }
 
-.preparation-screen .prep-feedback {
-  max-height: 96px;
-  overflow-y: auto;
-}
-
 .assembly-screen .ingredient-shelf {
   bottom: 76px;
   max-height: 42%;
@@ -582,6 +577,14 @@ body {
 
 .ticket-box p {
   font-size: 0.9rem;
+}
+
+.preparation-summary .cooking-method-type {
+  font-size: 1.05rem;
+}
+
+.ticket-box .preparation-reason {
+  margin-top: 2px;
 }
 
 .cooking-result-box {
@@ -1017,38 +1020,7 @@ body {
   font-size: 0.85rem;
 }
 
-/* Preparation feedback and micro-actions */
-.prep-feedback {
-  margin: 8px 0;
-  padding: 8px 12px;
-  border: 3px solid;
-  border-radius: 12px;
-  text-align: center;
-}
-
-.prep-feedback strong {
-  display: block;
-  margin-bottom: 2px;
-}
-
-.prep-feedback p {
-  margin: 0;
-  font-size: 0.85rem;
-  line-height: 1.25;
-}
-
-.prep-feedback.healthy {
-  background: #e7f8ec;
-  border-color: #16a34a;
-  color: #14532d;
-}
-
-.prep-feedback.unhealthy {
-  background: #fdeaea;
-  border-color: #dc2626;
-  color: #7f1d1d;
-}
-
+/* Preparation micro-actions */
 .prep-action {
   display: flex;
   flex-direction: column;
