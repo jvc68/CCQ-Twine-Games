@@ -1091,6 +1091,24 @@ body {
   pointer-events: none;
   transform: translate(-50%, -50%) translate(var(--icon-x, 0px), var(--icon-y, 0px)) scale(var(--icon-scale-x, 1), var(--icon-scale-y, 1));
   transition: transform 50ms linear;
+  animation: prep-action-pulse 1.2s ease-in-out infinite;
+}
+
+.prep-action-pad:active .prep-action-icon,
+.prep-action-pad.prep-action-held .prep-action-icon,
+.prep-action-pad.prep-action-dragging .prep-action-icon {
+  animation-play-state: paused;
+}
+
+@keyframes prep-action-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  50% {
+    scale: 1.12;
+  }
 }
 
 .prep-action-dragging .prep-action-icon {
@@ -1098,7 +1116,7 @@ body {
 }
 
 .prep-action-knife .prep-action-icon {
-  animation: prep-knife 360ms ease-in-out;
+  animation: prep-action-pulse 1.2s ease-in-out infinite, prep-knife 360ms ease-in-out;
 }
 
 @keyframes prep-knife {
@@ -1123,6 +1141,10 @@ body {
   border-color: #a8ffdb;
   border-width: 3px;
   cursor: default;
+}
+
+.prep-action-pad:disabled .prep-action-icon {
+  animation: none;
 }
 
 .prep-action-pad:focus-visible {
@@ -1437,6 +1459,7 @@ button {
 
   .prep-action-icon {
     animation-duration: 1ms !important;
+    animation-iteration-count: 1;
     transition-duration: 1ms;
   }
 }
