@@ -607,6 +607,18 @@ body {
   font-weight: 700;
 }
 
+.cooking-doneness.raw {
+  color: #2563eb;
+}
+
+.cooking-doneness.perfect {
+  color: #16a34a;
+}
+
+.cooking-doneness.overcooked {
+  color: #dc2626;
+}
+
 .cooking-ingredient {
   margin: 14px 0;
   font-size: 5rem;
@@ -620,11 +632,11 @@ body {
 }
 
 .cooking-method-type.healthy {
-  color: #1261a0;
+  color: #16a34a;
 }
 
 .cooking-method-type.unhealthy {
-  color: #c47f00;
+  color: #dc2626;
 }
 
 .cooking-preparation {

@@ -272,11 +272,19 @@
     <hr>\
     <<if $cookingResult>>\
         <div class="cooking-result-box">\
-            <h2 class="cooking-doneness">$cookingResult.doneness!</h2>\
+            <<if $cookingResult.doneness === "Raw">>\
+                <h2 class="cooking-doneness raw">Cooked $cookingResult.doneness...</h2>\
+            <<elseif $cookingResult.doneness === "Perfect">>\
+                <h2 class="cooking-doneness perfect">Cooked $cookingResult.doneness!</h2>\
+            <<else>>\
+                <h2 class="cooking-doneness overcooked">$cookingResult.doneness...</h2>\
+            <</if>>\
             <div class="cooking-ingredient" role="img" aria-label="$cookingResult.ingredient"><<print $pendingIngredient.img>></div>\
-            <p class="cooking-method-type <<if $cookingResult.healthy>>healthy<<else>>unhealthy<</if>>">\
-                <<if $cookingResult.healthy>>Healthy<<else>>Unhealthy<</if>>\
-            </p>\
+            <<if $cookingResult.healthy>>\
+                <p class="cooking-method-type healthy">Healthy</p>\
+            <<else>>\
+                <p class="cooking-method-type unhealthy">Unhealthy</p>\
+            <</if>>\
             <p class="cooking-preparation">Preparation method: $cookingResult.method</p>\
         </div>\
     <<else>>\

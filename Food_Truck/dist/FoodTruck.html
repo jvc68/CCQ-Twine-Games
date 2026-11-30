@@ -713,6 +713,18 @@ body {
   font-weight: 700;
 }
 
+.cooking-doneness.raw {
+  color: #2563eb;
+}
+
+.cooking-doneness.perfect {
+  color: #16a34a;
+}
+
+.cooking-doneness.overcooked {
+  color: #dc2626;
+}
+
 .cooking-ingredient {
   margin: 14px 0;
   font-size: 5rem;
@@ -726,11 +738,11 @@ body {
 }
 
 .cooking-method-type.healthy {
-  color: #1261a0;
+  color: #16a34a;
 }
 
 .cooking-method-type.unhealthy {
-  color: #c47f00;
+  color: #dc2626;
 }
 
 .cooking-preparation {
@@ -3560,11 +3572,19 @@ window.jQuery(document).on(":passagedisplay", function () {
     &lt;hr&gt;\
     &lt;&lt;if $cookingResult&gt;&gt;\
         &lt;div class=&quot;cooking-result-box&quot;&gt;\
-            &lt;h2 class=&quot;cooking-doneness&quot;&gt;$cookingResult.doneness!&lt;/h2&gt;\
+            &lt;&lt;if $cookingResult.doneness === &quot;Raw&quot;&gt;&gt;\
+                &lt;h2 class=&quot;cooking-doneness raw&quot;&gt;Cooked $cookingResult.doneness...&lt;/h2&gt;\
+            &lt;&lt;elseif $cookingResult.doneness === &quot;Perfect&quot;&gt;&gt;\
+                &lt;h2 class=&quot;cooking-doneness perfect&quot;&gt;Cooked $cookingResult.doneness!&lt;/h2&gt;\
+            &lt;&lt;else&gt;&gt;\
+                &lt;h2 class=&quot;cooking-doneness overcooked&quot;&gt;$cookingResult.doneness...&lt;/h2&gt;\
+            &lt;&lt;/if&gt;&gt;\
             &lt;div class=&quot;cooking-ingredient&quot; role=&quot;img&quot; aria-label=&quot;$cookingResult.ingredient&quot;&gt;&lt;&lt;print $pendingIngredient.img&gt;&gt;&lt;/div&gt;\
-            &lt;p class=&quot;cooking-method-type &lt;&lt;if $cookingResult.healthy&gt;&gt;healthy&lt;&lt;else&gt;&gt;unhealthy&lt;&lt;/if&gt;&gt;&quot;&gt;\
-                &lt;&lt;if $cookingResult.healthy&gt;&gt;Healthy&lt;&lt;else&gt;&gt;Unhealthy&lt;&lt;/if&gt;&gt;\
-            &lt;/p&gt;\
+            &lt;&lt;if $cookingResult.healthy&gt;&gt;\
+                &lt;p class=&quot;cooking-method-type healthy&quot;&gt;Healthy&lt;/p&gt;\
+            &lt;&lt;else&gt;&gt;\
+                &lt;p class=&quot;cooking-method-type unhealthy&quot;&gt;Unhealthy&lt;/p&gt;\
+            &lt;&lt;/if&gt;&gt;\
             &lt;p class=&quot;cooking-preparation&quot;&gt;Preparation method: $cookingResult.method&lt;/p&gt;\
         &lt;/div&gt;\
     &lt;&lt;else&gt;&gt;\
