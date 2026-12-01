@@ -130,11 +130,13 @@ body {
   box-shadow: 0 8px 30px rgba(0,0,0,0.18);
   color: white;
   position: relative;
-  min-height: 660px;
+
   height: 660px;
-  max-height: 100px;
+  min-height: 660px;
   width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
+
   font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -208,8 +210,10 @@ body {
   border: 1px solid black;
   padding: 8px;
   padding-left: 13px;
-  align-content: center;
+  width: 100%;
+  box-sizing: border-box;
   text-align: center;
+  overflow: hidden;
 }
 
 /*Drums */
@@ -312,10 +316,63 @@ body {
 
 /*Bubble Wrap */
 .bubble {
-  border-radius: 32px;
-  min-width: 25px;
-  min-height: 25px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   touch-action: none;
+}
+
+
+.bubble:hover {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:focus {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:active {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:target {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:focus-visible {
+  background-color: transparent;
+  border: none;
+}
+
+.bubbleImg {
+  border-radius: 32px;
+  transform: scale(1.05);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.grow-fade {
+    animation: growFade .25s ease-out forwards;
+}
+
+@keyframes growFade {
+    from {
+        transform: scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: scale(2);
+        opacity: 0;
+    }
 }
 
 /*Light Switch */
@@ -446,7 +503,7 @@ body {
 
 }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "script.js" */
 setup.prevRand = -1
-setup.currentFidget = "drums"
+setup.currentFidget = "bubbleWrap"
 
 setup.isMouseDown = false;
 setup.light = [0, 0, 0, 0]
@@ -476,16 +533,19 @@ setup.bubbleRespond = function bubbleRespond(obj) {
 	}
 
 	let random = setup.prevRand;
+	let img = obj.children[0];
 
 	do {
 		random = Math.floor(Math.random() * 7) + 1;
 	} while (random == setup.prevRand);
 
 	setup.prevRand = random;
-
 	SimpleAudio.select(`bub${random}`).play();
 
-	obj.style.backgroundColor = "white";
+	img.classList.add("grow-fade");
+	// random = Math.floor(Math.random() * 4) + 1;
+	// img.setAttribute('src', `../../img/measurement/bubblePopped${random}.png`);
+
 	obj.id = "popped";
 }
 
@@ -579,25 +639,60 @@ setup.populateFidget = function populateFidget() {
 	let desc = document.getElementById("desc");
 	container.replaceChildren();
 	postContainer.replaceChildren();
+	container.style.height = ''
 	container.style.backgroundColor = 'snow'
 	container.style.border = '1px solid black'
 	switch (setup.currentFidget) {
 		case "bubbleWrap":
 			blankSpace.style.height = '0px'
 			fidgetLabel.textContent = "Bubble Wrap"
+			container.style.height = '50vh'
 			desc.textContent = "Pop the bubbles"
-			/*Do math here based on size of screen to know how many bubbles to make */
-			for (let i = 0; i < (13 * 12); i++) {
-				let newButton = document.createElement('button');
-				newButton.id = "notPopped"
-				newButton.classList.add("bubble");
-				container.appendChild(newButton);
-			}
+
+			requestAnimationFrame(() => {
+				// Get the available container dimensions
+				const containerWidth = container.clientWidth
+					- parseFloat(getComputedStyle(container).paddingLeft)
+					- parseFloat(getComputedStyle(container).paddingRight);
+
+				const containerHeight = container.clientHeight
+					- parseFloat(getComputedStyle(container).paddingTop)
+					- parseFloat(getComputedStyle(container).paddingBottom);
+
+				console.log("Width:", containerWidth);
+				console.log("Height:", containerHeight);
+
+				// Approximate dimensions of each bubble
+				const bubbleSize = 25;
+
+				const columns = Math.floor(containerWidth / bubbleSize);
+				const rows = Math.floor(containerHeight / bubbleSize);
+
+				container.style.display = 'grid';
+				container.style.gridTemplateColumns = `repeat(${columns}, ${bubbleSize}px)`;
+				container.style.gridTemplateRows = `repeat(${rows}, ${bubbleSize}px)`;
+				container.style.justifyContent = 'center';
+				container.style.alignContent = 'start';
+				container.style.gap = '0px';
+
+
+				for (let i = 0; i < columns * rows; i++) {
+					let newButton = document.createElement('button');
+					newButton.id = "notPopped";
+					newButton.classList.add("bubble");
+
+					let newImg = document.createElement('img');
+					newImg.classList.add("bubbleImg");
+					newImg.src = "../../img/measurement/bubble.png";
+
+					newButton.appendChild(newImg);
+					container.appendChild(newButton);
+				}
+			});
 
 			// Start popping bubbles when the user touches/clicks one
 			container.onpointerdown = (event) => {
 				let bubble = event.target.closest(".bubble");
-
 				if (!bubble) return;
 
 				setup.isPointerDown = true;
@@ -614,6 +709,7 @@ setup.populateFidget = function populateFidget() {
 				);
 
 				bubble = bubble?.closest(".bubble");
+
 
 				if (bubble && container.contains(bubble)) {
 					setup.bubbleRespond(bubble);

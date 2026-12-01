@@ -1,5 +1,5 @@
 setup.prevRand = -1
-setup.currentFidget = "drums"
+setup.currentFidget = "bubbleWrap"
 
 setup.isMouseDown = false;
 setup.light = [0, 0, 0, 0]
@@ -29,16 +29,17 @@ setup.bubbleRespond = function bubbleRespond(obj) {
 	}
 
 	let random = setup.prevRand;
+	let img = obj.children[0];
 
 	do {
 		random = Math.floor(Math.random() * 7) + 1;
 	} while (random == setup.prevRand);
 
 	setup.prevRand = random;
-
 	SimpleAudio.select(`bub${random}`).play();
 
-	obj.style.backgroundColor = "white";
+	img.classList.add("grow-fade");
+
 	obj.id = "popped";
 }
 
@@ -119,7 +120,6 @@ setup.decLight = function decLight(light) {
 }
 
 setup.drumPlay = function drumPlay(item) {
-	console.log(item)
 	let newAudio = SimpleAudio.tracks.get(item);
 	newAudio.clone().play();
 }
@@ -132,25 +132,58 @@ setup.populateFidget = function populateFidget() {
 	let desc = document.getElementById("desc");
 	container.replaceChildren();
 	postContainer.replaceChildren();
+	container.style.height = ''
 	container.style.backgroundColor = 'snow'
 	container.style.border = '1px solid black'
 	switch (setup.currentFidget) {
 		case "bubbleWrap":
 			blankSpace.style.height = '0px'
 			fidgetLabel.textContent = "Bubble Wrap"
+			container.style.height = '50vh'
 			desc.textContent = "Pop the bubbles"
-			/*Do math here based on size of screen to know how many bubbles to make */
-			for (let i = 0; i < (13 * 12); i++) {
-				let newButton = document.createElement('button');
-				newButton.id = "notPopped"
-				newButton.classList.add("bubble");
-				container.appendChild(newButton);
-			}
+
+			requestAnimationFrame(() => {
+				// Get the available container dimensions
+				const containerWidth = container.clientWidth
+					- parseFloat(getComputedStyle(container).paddingLeft)
+					- parseFloat(getComputedStyle(container).paddingRight);
+
+				const containerHeight = container.clientHeight
+					- parseFloat(getComputedStyle(container).paddingTop)
+					- parseFloat(getComputedStyle(container).paddingBottom);
+
+
+				// Approximate dimensions of each bubble
+				const bubbleSize = 25;
+
+				const columns = Math.floor(containerWidth / bubbleSize);
+				const rows = Math.floor(containerHeight / bubbleSize);
+
+				container.style.display = 'grid';
+				container.style.gridTemplateColumns = `repeat(${columns}, ${bubbleSize}px)`;
+				container.style.gridTemplateRows = `repeat(${rows}, ${bubbleSize}px)`;
+				container.style.justifyContent = 'center';
+				container.style.alignContent = 'start';
+				container.style.gap = '0px';
+
+
+				for (let i = 0; i < columns * rows; i++) {
+					let newButton = document.createElement('button');
+					newButton.id = "notPopped";
+					newButton.classList.add("bubble");
+
+					let newImg = document.createElement('img');
+					newImg.classList.add("bubbleImg");
+					newImg.src = "../../img/measurement/bubble.png";
+
+					newButton.appendChild(newImg);
+					container.appendChild(newButton);
+				}
+			});
 
 			// Start popping bubbles when the user touches/clicks one
 			container.onpointerdown = (event) => {
 				let bubble = event.target.closest(".bubble");
-
 				if (!bubble) return;
 
 				setup.isPointerDown = true;
@@ -167,6 +200,7 @@ setup.populateFidget = function populateFidget() {
 				);
 
 				bubble = bubble?.closest(".bubble");
+
 
 				if (bubble && container.contains(bubble)) {
 					setup.bubbleRespond(bubble);
@@ -271,7 +305,6 @@ setup.populateFidget = function populateFidget() {
 			container.style.height = '50%'
 			fidgetLabel.textContent = "Drum Kit"
 			desc.textContent = "Play the drums"
-			console.log(setup.instruments)
 
 			/*For unique drum parts: bass, hihat, crash, and lowTom */
 			setup.createUniqueDrums(container, "lowTom");

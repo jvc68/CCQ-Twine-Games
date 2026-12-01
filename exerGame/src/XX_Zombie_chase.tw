@@ -21,29 +21,32 @@ Zombie Chase
           <<button "Easy" "Chase">><<run setup.setMode('easy')>><</button>>
           <<button "Medium" "Chase">><<run setup.setMode('med')>><</button>>
           <<button "Hard" "Chase">><<run setup.setMode('hard')>><</button>>
-          /* <<button "Impossible" "Chase">><<run setup.setMode('impossible')>><</button>> */\
+          <<button "Impossible" "Chase">><<run setup.setMode('impossible')>><</button>>\
         </div>
       </div>
+      <<done>><<run setup.updateTotalDistance()>><</done>>
       <<done>><<run setup.zombieDistText = document.getElementById("zombieDist"); >><</done>>
       <<done>><<run setup.sendFlutterMessage("GET_ZOMBIE_DISTANCE"); >><</done>>
+      <<done>><<run SimpleAudio.select("music").stop(); >><</done>>
+      
       
   </div>
 </div>
 
 :: Chase
 <div class="phone">Step Power: <span id="multi"></span> <button id="muteButton" class="muteButton" onclick="SugarCube.setup.muteAudio()">🔊</button>
-  <video autoplay loop muted playsinline class="video">\
+  <video id="video" autoplay loop muted playsinline class="video">\
   /*IMPORTANT: This currently has not been tested on an Iphone, safari does not support webm.\
   To fix, use an iMac to produce an HEVC (with alpha) file and add to the sources here.*/\
-    <source src="../../img/exercise/zombies.webm" type="video/mp4">\
+    <source id="videoSrc" src="../../img/exercise/zombies66.webm" type="video/webm">\
     Your browser does not support the video tag.\
   </video>\
   <div class="progress-container totalBar" id="bar"><div class="progress-fill totalBarFill"> </div></div>\
   <span id="zombieDist"></span>
-  <span id="yourDist">You've Walked <<=setup.totalWalked>> Steps!</span>
-  <span id="zombieCnt"></span><div class="mainTab"> /*<<button "Run!" >> <<run setup.incZombieDist(1)>><</button>>*/\
+  <span id="yourDist">You've Walked <<=setup.totalWalked>> Steps!</span>\
+  <span id="zombieCnt"></span><div class="mainTab">  <<button "Run!" >> <<run setup.incZombieDist(1)>><</button>> \
   <div class="extras" id="extras">Extras</div>\
-  <button data-passage="Home" class="return" onclick="SugarCube.setup.stopChase()">Return</button>
+  <button data-passage="Home" id="returnButton" class="return" onclick="SugarCube.setup.stopChase()">Return</button>
   <<done>><<run setup.startChase() >><</done>>
   <<done>><<run setup.updateTotalDistance() >><</done>>
   <<done>><<run setup.DEVplayInComputer() >><</done>>
@@ -63,7 +66,8 @@ Zombie Chase
             id="music-volume"
             min="0"
             max="100"
-            value="75"
+            @value="SugarCube.setup.musicVol * 100"
+            oninput="SugarCube.setup.musicVol = Number(this.value)/100"
         />
     </div>
     <div class="audio-control">\
@@ -75,8 +79,9 @@ Zombie Chase
             id="sfx-volume"
             min="0"
             max="100"
-            value="75"
-        />
+            @value="SugarCube.setup.sfxVol * 100"
+            oninput="SugarCube.setup.sfxVol = Number(this.value)/100"
+          />
     </div>
 <button data-passage="Home" class="goAgainButton">Home</button>
 </div>

@@ -25,11 +25,13 @@ body {
   box-shadow: 0 8px 30px rgba(0,0,0,0.18);
   color: white;
   position: relative;
-  min-height: 660px;
+
   height: 660px;
-  max-height: 100px;
+  min-height: 660px;
   width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
+
   font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -103,8 +105,10 @@ body {
   border: 1px solid black;
   padding: 8px;
   padding-left: 13px;
-  align-content: center;
+  width: 100%;
+  box-sizing: border-box;
   text-align: center;
+  overflow: hidden;
 }
 
 /*Drums */
@@ -207,10 +211,63 @@ body {
 
 /*Bubble Wrap */
 .bubble {
-  border-radius: 32px;
-  min-width: 25px;
-  min-height: 25px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
   touch-action: none;
+}
+
+
+.bubble:hover {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:focus {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:active {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:target {
+  background-color: transparent;
+  border: none;
+}
+
+.bubble:focus-visible {
+  background-color: transparent;
+  border: none;
+}
+
+.bubbleImg {
+  border-radius: 32px;
+  transform: scale(1.05);
+  cursor: pointer;
+  touch-action: none;
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.grow-fade {
+    animation: growFade .25s ease-out forwards;
+}
+
+@keyframes growFade {
+    from {
+        transform: scale(1);
+        opacity: 1;
+    }
+    to {
+        transform: scale(2);
+        opacity: 0;
+    }
 }
 
 /*Light Switch */

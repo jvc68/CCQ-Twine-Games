@@ -1,5 +1,6 @@
 setup.zombieDist = 20000
 setup.zombieAmount = 100
+setup.ogZombieAmount = 100
 setup.multi = 1
 setup.gameOver = false
 setup.currentStepGoal = 10
@@ -85,6 +86,7 @@ setup.reset = function reset() {
 	setup.stopChase();
 
 	setup.zombieAmount = 100;
+	setup.ogZombieAmount = 100
 	setup.gameOver = false;
 	setup.actualDistance = 0
 
@@ -134,13 +136,15 @@ setup.incZombieDist = function incZombieDist(amount) {
 // Stops the zombie timer and Flutter step tracking.
 setup.stopChase = function stopChase() {
 	clearInterval(setup.intervalId);
-	SimpleAudio.select("music").stop();
-
+	SimpleAudio.select("music").fadeOut(2.5);
 	setup.sendFlutterMessage("STOP_STEP_TRACKING");
 }
 
 
 setup.checkWinLoss = function checkWinLoss() {
+	const btn = document.getElementById("returnButton");
+	const videoPlayer = document.getElementById('video');
+	const videoSource = document.getElementById('videoSrc');
 
 	if (setup.gameOver == true) {
 		return;
@@ -148,16 +152,20 @@ setup.checkWinLoss = function checkWinLoss() {
 
 	// Player wins when all zombies are eliminated.
 	if (setup.zombieAmount <= 0) {
+		setup.swapVideo(videoPlayer, videoSource, "../../img/exercise/zombies06.webm")
 		setup.zombieDist = 20000
 		setup.saveZombieDistance();
 		setup.zombieDistText.textContent = "All the zombies are Gone!";
-		setup.zombieCntText.textContent = "There are 0 left...";
+		setup.zombieCntText.textContent = "There are 0 zombies left...";
 
 		setup.stopChase();
 
 		setup.gameOver = true;
+		btn.disabled = true;
+		SimpleAudio.select("music").fadeOut(2.5);
 
 		setTimeout(function () {
+			SimpleAudio.select("music").stop();
 			Engine.play("You Win");
 		}, 3000);
 
@@ -173,8 +181,11 @@ setup.checkWinLoss = function checkWinLoss() {
 		setup.stopChase();
 
 		setup.gameOver = true;
+		btn.disabled = true;
+		SimpleAudio.select("music").fadeOut(2.5);
 
 		setTimeout(function () {
+			SimpleAudio.select("music").stop();
 			Engine.play("You Lose");
 		}, 3000);
 
@@ -182,13 +193,15 @@ setup.checkWinLoss = function checkWinLoss() {
 }
 
 setup.audio = true
+setup.musicVol = 0.5
+setup.sfxVol = 0.2
 
 setup.muteAudio = function muteAudio() {
 	let muteButton = document.getElementById("muteButton");
 	if (!setup.audio) {
 		muteButton.textContent = "🔊"
 		setup.audio = true
-		SimpleAudio.select("music").volume(0.05).loop(true).play();
+		SimpleAudio.select("music").volume(setup.musicVol).loop(true).play();
 	} else {
 		muteButton.textContent = "🔇"
 		setup.audio = false
@@ -198,29 +211,30 @@ setup.muteAudio = function muteAudio() {
 
 setup.startZombieAmbience = async function startZombieAmbience() {
 	const delay = ms => new Promise(res => setTimeout(res, ms));
-	SimpleAudio.select("music").volume(0.05).loop(true).play();
-	let randomTime1 = 10
+	SimpleAudio.select("music").volume(setup.musicVol).loop(true).play();
+	let randomTime1 = 2
 	let randomTime2 = 25
 	let randomTime3 = 40
 
 	let randomAudio = Math.floor(Math.random() * 10) + 1;
+	randomAudio = 1
 
 	while (State.passage == "Chase") {
 		if (randomTime1 <= 0) {
 			let newAudio = SimpleAudio.tracks.get(`zombieSnarl${randomAudio}`);
-			if (setup.audio) { newAudio.clone().volume(0.2).play(); }
+			if (setup.audio) { newAudio.clone().volume(setup.sfxVol).play(); }
 			randomAudio = Math.floor(Math.random() * 10) + 1;
 			randomTime1 = Math.floor(Math.random() * (30 - 10 + 1)) + 10;
 		}
 		if (randomTime2 <= 0) {
 			let newAudio = SimpleAudio.tracks.get(`zombieSnarl${randomAudio}`);
-			if (setup.audio) { newAudio.clone().volume(0.2).play(); }
+			if (setup.audio) { newAudio.clone().volume(setup.sfxVol).play(); }
 			randomAudio = Math.floor(Math.random() * 10) + 1;
 			randomTime2 = Math.floor(Math.random() * (60 - 30 + 1)) + 30;
 		}
 		if (randomTime3 <= 0) {
 			let newAudio = SimpleAudio.tracks.get(`zombieSnarl${randomAudio}`);
-			if (setup.audio) { newAudio.clone().volume(0.2).play(); }
+			if (setup.audio) { newAudio.clone().volume(setup.sfxVol).play(); }
 			randomAudio = Math.floor(Math.random() * 10) + 1;
 			randomTime3 = Math.floor(Math.random() * (70 - 40 + 1)) + 40;
 		}
@@ -234,6 +248,7 @@ setup.startZombieAmbience = async function startZombieAmbience() {
 
 // Requests the saved distance before starting the game.
 setup.startChase = function startChase() {
+	setup.updateTotalDistance()
 	console.log("Zombie Chase: Requesting saved distance from Flutter.");
 
 	setup.zombieDistText = document.getElementById("zombieDist");
@@ -253,7 +268,7 @@ setup.beginChase = function beginChase() {
 	setup.decZombieDist(0)
 
 
-	setup.zombieCntText.textContent = `There are ${setup.zombieAmount} left...`
+	setup.zombieCntText.textContent = `There are ${setup.zombieAmount} zombies left...`
 	setup.multiText.textContent = setup.multi
 
 	// Tell Flutter that the chase has started.
@@ -268,24 +283,34 @@ setup.beginChase = function beginChase() {
 		case "easy":
 			/*This sets zombie speed to 102 steps per minute */
 			setup.zombieAmount = 100
+			setup.ogZombieAmount = 100
 			setup.intervalId = setInterval(setup.decZombieDist, 1000, -1.7);
 			break;
 		case "med":
 			/*This sets zombie speed to 150 steps per minute */
 			setup.zombieAmount = 140
+			setup.ogZombieAmount = 140
 			setup.intervalId = setInterval(setup.decZombieDist, 1000, -2.5);
 			break;
 		case "hard":
 			setup.zombieAmount = 200
+			setup.ogZombieAmount = 200
+			setup.multi = 1000
 			/*This sets zombie speed to 192 steps per minute */
 			setup.intervalId = setInterval(setup.decZombieDist, 1000, -3.2);
+			break;
+		case "impossible":
+			setup.zombieAmount = 200
+			setup.ogZombieAmount = 200
+			/*This sets zombie speed to 192 steps per minute */
+			setup.intervalId = setInterval(setup.decZombieDist, 200, -1000);
 			break;
 		default:
 			console.error(`${setup.mode} is not a mode`)
 	}
 
 	setup.multiText.textContent = setup.multi
-	setup.zombieCntText.textContent = `There are ${setup.zombieAmount} left...`
+	setup.zombieCntText.textContent = `There are ${setup.zombieAmount} zombies left...`
 	let container = document.getElementById("extras");
 	container.replaceChildren();
 
@@ -353,7 +378,16 @@ setup.createExtra = function createExtra(container) {
 	setup.updateExtraProgress();
 };
 
+setup.swapVideo = function swapVideo(videoPlayer, videoSource, newSrc) {
+	videoPlayer.pause();
+	videoSource.setAttribute('src', newSrc);
+	videoPlayer.load();
+	videoPlayer.play();
+}
+
 setup.redeem = function redeem(stepsWalked) {
+	const videoPlayer = document.getElementById('video');
+	const videoSource = document.getElementById('videoSrc');
 
 	if (setup.gameOver) {
 		return;
@@ -375,9 +409,33 @@ setup.redeem = function redeem(stepsWalked) {
 				case "killZombies":
 					setup.zombieAmount += item[1].reward
 					if (setup.zombieAmount > 0) {
-						setup.zombieCntText.textContent = `There are ${setup.zombieAmount} left...`
+						setup.zombieCntText.textContent = `There are ${setup.zombieAmount} zombies left...`
+					}
+
+					let percentOfZombiesLeft = Math.trunc(setup.zombieAmount / setup.ogZombieAmount * 100)
+					let currentVideo = videoSource.src
+					let newVideo = videoSource.src
+
+					if (percentOfZombiesLeft <= 86 && percentOfZombiesLeft > 72) {
+						newVideo = "../../img/exercise/zombies56.webm"
+					} else if (percentOfZombiesLeft <= 72 && percentOfZombiesLeft > 58) {
+						newVideo = "../../img/exercise/zombies46.webm"
+					} else if (percentOfZombiesLeft <= 58 && percentOfZombiesLeft > 44) {
+						newVideo = "../../img/exercise/zombies36.webm"
+					} else if (percentOfZombiesLeft <= 44 && percentOfZombiesLeft > 30) {
+						newVideo = "../../img/exercise/zombies26.webm"
+					}
+					else if (percentOfZombiesLeft <= 30 && percentOfZombiesLeft > 16) {
+						newVideo = "../../img/exercise/zombies16.webm"
+					} else if (percentOfZombiesLeft <= 0) {
+						newVideo = "../../img/exercise/zombies06.webm"
+					}
+
+					if (newVideo != currentVideo) {
+						setup.swapVideo(videoPlayer, videoSource, newVideo)
 					}
 					break;
+
 				case "multi":
 					setup.multi += item[1].reward
 					setup.multiText.textContent = setup.multi
@@ -437,7 +495,13 @@ setup.updateTotalDistance = function updateTotalDistance() {
 	let fill = bar.querySelector('.progress-fill');
 	if (!fill) return;
 	let stepsCompleted = 20000 - setup.zombieDist;
-	let percent = Math.min(Math.max((stepsCompleted / 20000) * 100, 0));
+	let percent = 0
+	if (setup.gameOver) {
+		percent = 100
+	} else {
+		percent = Math.min(Math.max((stepsCompleted / 20000) * 100, 0));
+	}
+
 	fill.style.width = percent + '%';
 
 }
