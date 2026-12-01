@@ -129,6 +129,29 @@ var customerNames = [
     "Reese", "Robin", "Devon", "Pavan"
 ];
 
+var customerEmojis = {
+    Alice:  "😀",
+    Jordan: "😃",
+    Sam:    "😄",
+    Jesse:  "😁",
+    Tyler:  "😆",
+    Anna:   "😅",
+    Rique:  "😂",
+    Morgan: "🙂",
+    Casey:  "🙃",
+    Riley:  "😉",
+    Avery:  "😊",
+    Quinn:  "😇",
+    Drew:   "🥰",
+    Jamie:  "😍",
+    Parker: "🤩",
+    Cameron:"😎",
+    Reese:  "🧐",
+    Robin:  "🤓",
+    Devon:  "🥳",
+    Pavan:  "😏"
+};
+
 /* Words used to name a generated dish */
 var dishTypes = ["Bowl", "Wrap", "Taco", "Stir Fry", "Medley", "Plate", "Skillet", "Salad"];
 
@@ -162,8 +185,170 @@ var lastTickTime = 0;
 var maxPrepTrayIngredients = 3;
 var maxTickets = 3;
 
+// audio paths are relative to FoodTruck.html
+var audioFilePaths = {
+    navigation: "audio/Navigation.mp3",
+    gameMusic: "audio/FoodTruckBG.mp3",
+    cookingMusic: "audio/CookingMusic.mp3",
+    stopCooking: "audio/StopCooking.mp3",
+    cookingComplete: "audio/CookingComplete.mp3",
+    ingredientAdded: "audio/IngredientSelect.mp3",
+    takeOrder: "audio/TakeOrder.mp3",
+    tallyBad: "audio/BadDayJingle.mp3",
+    tallyMedium: "audio/GoodDayJingle.mp3",
+    tallyGood: "audio/GreatDayJingle.mp3",
+    fulfillOrder: "audio/Fulfill.mp3",
+    prepTap: "audio/KnifeChop.mp3",
+    prepSlide: "audio/Slice.mp3",
+    prepShake: "audio/Shake.mp3",
+    prepSquish: "audio/Squish.mp3"
+};
+var audioPlayers = {};
+var gameMusicVolume = 1;
+var cookingGameMusicVolume = 0.2;
+
+window.FoodTruckAudio = {
+    playEffect: function (name) {
+        var path = audioFilePaths[name];
+
+        if (!path) {
+            return;
+        }
+
+        var player = this.getPlayer(name, path);
+        player.loop = false;
+        player.pause();
+        player.currentTime = 0;
+        this.reportPlaybackFailure(name, player.play());
+    },
+
+    playEffectThen: function (name, nextName) {
+        var path = audioFilePaths[name];
+
+        if (!path) {
+            this.playEffect(nextName);
+            return;
+        }
+
+        var player = this.getPlayer(name, path);
+        var self = this;
+
+        player.loop = false;
+        player.pause();
+        player.currentTime = 0;
+        player.onended = function () {
+            player.onended = null;
+            self.playEffect(nextName);
+        };
+
+        var playResult = player.play();
+
+        if (playResult && typeof playResult.catch === "function") {
+            playResult.catch(function (error) {
+                player.onended = null;
+                console.error("Could not play audio for " + name + ".", error);
+            });
+        }
+    },
+
+    startLoop: function (name, volume) {
+        var path = audioFilePaths[name];
+
+        if (!path) {
+            return;
+        }
+
+        var player = this.getPlayer(name, path);
+        player.loop = true;
+        player.volume = volume;
+        if (player.paused || player.ended) {
+            player.currentTime = 0;
+            this.reportPlaybackFailure(name, player.play());
+        }
+    },
+
+    stopLoop: function (name) {
+        var player = audioPlayers[name];
+
+        if (player) {
+            player.pause();
+            player.currentTime = 0;
+        }
+    },
+
+    setLoopVolume: function (name, volume) {
+        if (audioPlayers[name]) {
+            audioPlayers[name].volume = volume;
+        }
+    },
+
+    getPlayer: function (name, path) {
+        if (!audioPlayers[name]) {
+            var player = new Audio(path);
+
+            player.preload = "auto";
+            player.addEventListener("error", function () {
+                console.error("Could not load audio file for " + name + ": " + path);
+            });
+            audioPlayers[name] = player;
+        }
+
+        return audioPlayers[name];
+    },
+
+    reportPlaybackFailure: function (name, playResult) {
+        if (playResult && typeof playResult.catch === "function") {
+            playResult.catch(function (error) {
+                console.error("Could not play audio for " + name + ".", error);
+            });
+        }
+    },
+
+    syncPassage: function () {
+        var state = SugarCube.State.variables;
+        var passage = SugarCube.State.passage;
+
+        if (passage === "DayTally") {
+            this.stopLoop("cookingMusic");
+            this.stopLoop("gameMusic");
+            var averageScore = (state.satisfactionScore + state.healthinessScore) / 2;
+            var tallySound = averageScore <= 2
+                ? "tallyBad"
+                : averageScore >= 4 ? "tallyGood" : "tallyMedium";
+
+            this.playEffect(tallySound);
+            return;
+        }
+
+        if (passage === "Start" || passage === "ChooseMenu") {
+            return;
+        }
+
+        if (state.numOrders > 0) {
+            this.startLoop("gameMusic", gameMusicVolume);
+        }
+
+        if (passage === "CookingMinigame") {
+            this.setLoopVolume("gameMusic", cookingGameMusicVolume);
+            this.startLoop("cookingMusic", 1);
+        } else {
+            this.stopLoop("cookingMusic");
+            this.setLoopVolume("gameMusic", gameMusicVolume);
+        }
+    }
+};
+
 window.FoodTruck = {
     ingredientDatabase: ingredientDatabase,
+
+    /* Function Description: Returns the face emoji assigned to a customer */
+    customerEmoji: function (customerName) {
+        if (!Object.prototype.hasOwnProperty.call(customerEmojis, customerName)) {
+            throw new RangeError("Unknown customer name: " + customerName);
+        }
+
+        return customerEmojis[customerName];
+    },
 
     /* Function Description: Returns the ticket the player is currently
        preparing, or null if none is selected */
@@ -272,11 +457,16 @@ window.FoodTruck = {
         }
 
         var pickIndex = state.menuPicks.indexOf(ingredient.id);
+        var added = false;
 
         if (pickIndex !== -1) {
             state.menuPicks.splice(pickIndex, 1);
         } else if (state.menuPicks.length < menuPickCount) {
             state.menuPicks.push(ingredient.id);
+            added = true;
+        }
+        if (added) {
+            FoodTruckAudio.playEffect("ingredientAdded");
         }
         this.refreshMenuSelection();
     },
@@ -427,6 +617,8 @@ window.FoodTruck = {
         state.tutorialMode = false;
         state.tutorialStep = null;
         state.tutorialIngredientIndex = 0;
+        FoodTruckAudio.stopLoop("gameMusic");
+        FoodTruckAudio.stopLoop("cookingMusic");
         this.stopOrderTimer();
         state.tickets = [];
         state.activeTicketId = null;
@@ -625,6 +817,7 @@ window.FoodTruck = {
             return;
         }
 
+        FoodTruckAudio.playEffect("takeOrder");
         state.activeTicketId = ticketId;
         state.prepTray = [];
         state.pendingIngredient = null;
@@ -754,32 +947,21 @@ window.FoodTruck = {
             return;
         }
 
-        var label = document.createElement("p");
-        var pad = document.createElement("button");
-        var icon = document.createElement("span");
-        var track = document.createElement("div");
-        var fill = document.createElement("div");
+        var label = host.querySelector(".prep-action-label");
+        var pad = host.querySelector(".prep-action-pad");
+        var icon = host.querySelector(".prep-action-icon");
+        var fill = host.querySelector(".prep-action-fill");
         var finished = false;
 
-        label.className = "prep-action-label";
+        if (!label || !pad || !icon || !fill) {
+            throw new Error("The preparation action controls are unavailable.");
+        }
         label.textContent = action.label;
-        pad.type = "button";
-        pad.className = "prep-action-pad";
-        var computed = window.getComputedStyle(pad);
-
-        icon.className = "prep-action-icon";
         icon.textContent = action.icon;
-        pad.appendChild(icon);
-        track.className = "prep-action-progress";
-        fill.className = "prep-action-fill";
-        track.appendChild(fill);
         // long-press (hold) and drag (scrub) must not open the mobile context menu
         pad.addEventListener("contextmenu", function (event) {
             event.preventDefault();
         });
-        host.appendChild(label);
-        host.appendChild(pad);
-        host.appendChild(track);
 
         function setProgress(fraction) {
             fill.style.width = Math.min(100, fraction * 100) + "%";
@@ -839,6 +1021,14 @@ window.FoodTruck = {
             if (finished) {
                 return;
             }
+            var actionSound = action.type === "tap"
+                ? "prepTap"
+                : action.type === "swipe" ? "prepSlide"
+                    : action.type === "scrub" ? "prepShake" : null;
+
+            if (actionSound) {
+                FoodTruckAudio.playEffect(actionSound);
+            }
             steps += 1;
             bump();
             if (action.icon === "\uD83D\uDD2A" && action.type === "tap") {
@@ -861,6 +1051,7 @@ window.FoodTruck = {
                     clearInterval(timer);
                     timer = null;
                 }
+                FoodTruckAudio.stopLoop("prepSquish");
                 if (!finished) {
                     setProgress(0);
                     icon.style.removeProperty("--icon-scale-x");
@@ -872,6 +1063,7 @@ window.FoodTruck = {
                 if (timer !== null || finished) {
                     return;
                 }
+                FoodTruckAudio.startLoop("prepSquish", 1);
                 pad.classList.add("prep-action-held");
                 startTime = performance.now();
                 timer = setInterval(function () {
@@ -883,6 +1075,7 @@ window.FoodTruck = {
                         icon.style.setProperty("--icon-scale-y", 0.6);
                         clearInterval(timer);
                         timer = null;
+                        FoodTruckAudio.stopLoop("prepSquish");
                         pad.classList.remove("prep-action-held");
                         finish();
                     } else {
@@ -1116,6 +1309,10 @@ window.FoodTruck = {
             throw new Error("The cooking skill-check track or marker is unavailable.");
         }
 
+        FoodTruckAudio.playEffectThen("stopCooking", "cookingComplete");
+        FoodTruckAudio.playEffect("ingredientAdded");
+        FoodTruckAudio.stopLoop("cookingMusic");
+
         var trackBounds = track.getBoundingClientRect();
         var markerBounds = marker.getBoundingClientRect();
         var markerCenter = markerBounds.left + markerBounds.width / 2;
@@ -1271,6 +1468,7 @@ window.FoodTruck = {
             throw new Error("The prep tray does not match the active order.");
         }
 
+        FoodTruckAudio.playEffect("fulfillOrder");
         state.ordersCompleted += 1;
         state.dayScore += 1;
         state.numOrders -= 1;
@@ -1457,13 +1655,46 @@ window.FoodTruck = {
     }
 };
 
+document.addEventListener("click", function (event) {
+    var target = event.target;
+    var button = target && target.closest ? target.closest("button") : null;
+
+    if (!button || button.disabled) {
+        return;
+    }
+    if (button.classList.contains("menu-pick-button") ||
+        button.classList.contains("ingredient-button") ||
+        button.classList.contains("prep-action-pad")) {
+        return;
+    }
+
+    if (button.id === "menu-start") {
+        if (SugarCube.State.variables.menuPicks.length === 3) {
+            FoodTruckAudio.playEffect("navigation");
+        }
+        return;
+    }
+    if (button.id === "prep-continue") {
+        if (SugarCube.State.variables.prepActionDone) {
+            FoodTruckAudio.playEffect("navigation");
+        }
+        return;
+    }
+
+    var label = button.textContent.trim();
+
+    if (label === "Take Order" || label === "Fulfill Order" || label === "Stop Cooking") {
+        return;
+    }
+    if (button.hasAttribute("data-passage") || button.classList.contains("macro-button")) {
+        FoodTruckAudio.playEffect("navigation");
+    }
+}, true);
+
 window.jQuery(document).on(":passagedisplay", function () {
     var state = SugarCube.State.variables;
 
-    document.getElementById("story").classList.toggle(
-        "food-truck-active",
-        SugarCube.State.passage !== "Start"
-    );
+    initializeCustomerIdleAnimation();
 
     // resume ticking if tickets exist but the timer isn't running (e.g. after loading a save)
     if (state.tickets && state.tickets.length && !orderTimerInterval) {
@@ -1499,4 +1730,42 @@ window.jQuery(document).on(":passagedisplay", function () {
     }
     window.FoodTruck.initPrepAction();
     window.FoodTruck.updateTutorialHighlights();
+    window.FoodTruckAudio.syncPassage();
 });
+
+var customerIdleTimeout = null;
+
+function initializeCustomerIdleAnimation() {
+    if (customerIdleTimeout !== null) {
+        window.clearTimeout(customerIdleTimeout);
+        customerIdleTimeout = null;
+    }
+
+    var face = document.querySelector(".customer-face");
+    var prefersReducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!face || prefersReducedMotion) {
+        return;
+    }
+
+    var scheduleTilt = function () {
+        customerIdleTimeout = window.setTimeout(function () {
+            customerIdleTimeout = null;
+            if (!document.documentElement.contains(face)) {
+                return;
+            }
+
+            face.classList.add("is-tilting");
+            customerIdleTimeout = window.setTimeout(function () {
+                customerIdleTimeout = null;
+                face.classList.remove("is-tilting");
+                if (document.documentElement.contains(face)) {
+                    scheduleTilt();
+                }
+            }, 900);
+        }, 6000 + Math.random() * 10000);
+    };
+
+    scheduleTilt();
+}
