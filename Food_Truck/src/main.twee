@@ -7,11 +7,11 @@
 <div class="phone start-screen">\
     <h1>Food Truck</h1>\
     <p>Serve customers, prepare delicious meals, and grow your food truck.</p>\
-    <img class="start-icon" src="../../img/diet/FoodTruckICON.webp" width="208" height="208" alt="Food truck icon" decoding="async">\
+    <img class="start-icon" src="../../img/diet/FoodTruckICON.png" width="208" height="208" alt="Food truck icon" decoding="async">\
     <div class="action-button start-actions">\
         <<button "Start Day" "ChooseMenu">><<run FoodTruck.endTutorial()>><<run FoodTruck.beginMenuSelection()>><</button>>\
         <<button "Play Tutorial" "TakeOrderScreen">><<run FoodTruck.startTutorial()>><</button>>\
-        <<button "Toggle Debug Mode" "Start">><<run FoodTruck.toggleDebugMode()>><</button>>\
+        <!-- <<button "Toggle Debug Mode" "Start">><<run FoodTruck.toggleDebugMode()>><</button>> -->\
     </div>\
 </div>\
 
@@ -50,10 +50,13 @@
         <span><strong>Completed:</strong> $dayScore</span>\
     </div>\
     <hr>\
+    <<set _customerOrder = FoodTruck.getActiveOrder()>>\
     <section class="customer-panel">\
         <div class="customer-window">\
             <img class="customer-background" src="../../img/diet/ParkBG.webp" width="660" height="369" alt="" decoding="async">\
-            <div class="customer-face" role="img" aria-label="Placeholder customer face">🙂</div>\
+            <<if _customerOrder>>\
+                <div class="customer-face" role="img" aria-label="<<print _customerOrder.custName>>"><span class="customer-face-emoji"><<print FoodTruck.customerEmoji(_customerOrder.custName)>></span></div>\
+            <</if>>\
         </div>\
     </section>\
     <div class="ticket-row">\

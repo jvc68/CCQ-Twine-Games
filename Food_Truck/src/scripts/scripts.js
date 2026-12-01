@@ -129,6 +129,29 @@ var customerNames = [
     "Reese", "Robin", "Devon", "Pavan"
 ];
 
+var customerEmojis = {
+    Alice:  "😀",
+    Jordan: "😃",
+    Sam:    "😄",
+    Jesse:  "😁",
+    Tyler:  "😆",
+    Anna:   "😅",
+    Rique:  "😂",
+    Morgan: "🙂",
+    Casey:  "🙃",
+    Riley:  "😉",
+    Avery:  "😊",
+    Quinn:  "😇",
+    Drew:   "🥰",
+    Jamie:  "😍",
+    Parker: "🤩",
+    Cameron:"😎",
+    Reese:  "🧐",
+    Robin:  "🤓",
+    Devon:  "🥳",
+    Pavan:  "😏"
+};
+
 /* Words used to name a generated dish */
 var dishTypes = ["Bowl", "Wrap", "Taco", "Stir Fry", "Medley", "Plate", "Skillet", "Salad"];
 
@@ -170,7 +193,7 @@ var audioFilePaths = {
     stopCooking: "audio/StopCooking.mp3",
     cookingComplete: "audio/CookingComplete.mp3",
     ingredientAdded: "audio/IngredientSelect.mp3",
-    takeOrder: "",
+    takeOrder: "audio/TakeOrder.mp3",
     tallyBad: "audio/BadDayJingle.mp3",
     tallyMedium: "audio/GoodDayJingle.mp3",
     tallyGood: "audio/GreatDayJingle.mp3",
@@ -317,6 +340,15 @@ window.FoodTruckAudio = {
 
 window.FoodTruck = {
     ingredientDatabase: ingredientDatabase,
+
+    /* Function Description: Returns the face emoji assigned to a customer */
+    customerEmoji: function (customerName) {
+        if (!Object.prototype.hasOwnProperty.call(customerEmojis, customerName)) {
+            throw new RangeError("Unknown customer name: " + customerName);
+        }
+
+        return customerEmojis[customerName];
+    },
 
     /* Function Description: Returns the ticket the player is currently
        preparing, or null if none is selected */
@@ -1662,6 +1694,8 @@ document.addEventListener("click", function (event) {
 window.jQuery(document).on(":passagedisplay", function () {
     var state = SugarCube.State.variables;
 
+    initializeCustomerIdleAnimation();
+
     // resume ticking if tickets exist but the timer isn't running (e.g. after loading a save)
     if (state.tickets && state.tickets.length && !orderTimerInterval) {
         window.FoodTruck.startOrderTimer();
@@ -1698,3 +1732,40 @@ window.jQuery(document).on(":passagedisplay", function () {
     window.FoodTruck.updateTutorialHighlights();
     window.FoodTruckAudio.syncPassage();
 });
+
+var customerIdleTimeout = null;
+
+function initializeCustomerIdleAnimation() {
+    if (customerIdleTimeout !== null) {
+        window.clearTimeout(customerIdleTimeout);
+        customerIdleTimeout = null;
+    }
+
+    var face = document.querySelector(".customer-face");
+    var prefersReducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!face || prefersReducedMotion) {
+        return;
+    }
+
+    var scheduleTilt = function () {
+        customerIdleTimeout = window.setTimeout(function () {
+            customerIdleTimeout = null;
+            if (!document.documentElement.contains(face)) {
+                return;
+            }
+
+            face.classList.add("is-tilting");
+            customerIdleTimeout = window.setTimeout(function () {
+                customerIdleTimeout = null;
+                face.classList.remove("is-tilting");
+                if (document.documentElement.contains(face)) {
+                    scheduleTilt();
+                }
+            }, 900);
+        }, 6000 + Math.random() * 10000);
+    };
+
+    scheduleTilt();
+}

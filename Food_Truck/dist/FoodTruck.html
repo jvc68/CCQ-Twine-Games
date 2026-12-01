@@ -429,6 +429,43 @@ body {
   color: var(--ink);
   font-size: 5.5rem;
   line-height: 1;
+  animation: customer-breathe 3.8s ease-in-out infinite;
+}
+
+.customer-face-emoji {
+  display: inline-block;
+  transform-origin: 50% 100%;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+
+.customer-face.is-tilting .customer-face-emoji {
+  animation: customer-head-tilt 900ms ease-in-out;
+}
+
+@keyframes customer-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+
+  50% {
+    transform: translateY(-4px) scale(1.025);
+  }
+}
+
+@keyframes customer-head-tilt {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  35% {
+    transform: rotate(-7deg);
+  }
+
+  70% {
+    transform: rotate(3deg);
+  }
 }
 
 .start-screen {
@@ -448,13 +485,11 @@ body {
 
 .start-icon {
   display: block;
-  width: 104px;
-  height: 104px;
+  width: 300px;
+  height: 220px;
   margin: 0 auto 8px;
-  border: 4px solid rgba(255, 255, 255, 0.8);
-  border-radius: 50%;
+  border-radius: 10%;
   object-fit: cover;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .start-actions {
@@ -1453,6 +1488,11 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
 
+  .customer-face,
+  .customer-face.is-tilting .customer-face-emoji {
+    animation: none;
+  }
+
   .ticket-action button.tutorial-target,
   .tutorial-target,
   .prep-action-bump {
@@ -1600,6 +1640,29 @@ var customerNames = [
     "Reese", "Robin", "Devon", "Pavan"
 ];
 
+var customerEmojis = {
+    Alice:  "😀",
+    Jordan: "😃",
+    Sam:    "😄",
+    Jesse:  "😁",
+    Tyler:  "😆",
+    Anna:   "😅",
+    Rique:  "😂",
+    Morgan: "🙂",
+    Casey:  "🙃",
+    Riley:  "😉",
+    Avery:  "😊",
+    Quinn:  "😇",
+    Drew:   "🥰",
+    Jamie:  "😍",
+    Parker: "🤩",
+    Cameron:"😎",
+    Reese:  "🧐",
+    Robin:  "🤓",
+    Devon:  "🥳",
+    Pavan:  "😏"
+};
+
 /* Words used to name a generated dish */
 var dishTypes = ["Bowl", "Wrap", "Taco", "Stir Fry", "Medley", "Plate", "Skillet", "Salad"];
 
@@ -1641,7 +1704,7 @@ var audioFilePaths = {
     stopCooking: "audio/StopCooking.mp3",
     cookingComplete: "audio/CookingComplete.mp3",
     ingredientAdded: "audio/IngredientSelect.mp3",
-    takeOrder: "",
+    takeOrder: "audio/TakeOrder.mp3",
     tallyBad: "audio/BadDayJingle.mp3",
     tallyMedium: "audio/GoodDayJingle.mp3",
     tallyGood: "audio/GreatDayJingle.mp3",
@@ -1788,6 +1851,15 @@ window.FoodTruckAudio = {
 
 window.FoodTruck = {
     ingredientDatabase: ingredientDatabase,
+
+    /* Function Description: Returns the face emoji assigned to a customer */
+    customerEmoji: function (customerName) {
+        if (!Object.prototype.hasOwnProperty.call(customerEmojis, customerName)) {
+            throw new RangeError("Unknown customer name: " + customerName);
+        }
+
+        return customerEmojis[customerName];
+    },
 
     /* Function Description: Returns the ticket the player is currently
        preparing, or null if none is selected */
@@ -3133,6 +3205,8 @@ document.addEventListener("click", function (event) {
 window.jQuery(document).on(":passagedisplay", function () {
     var state = SugarCube.State.variables;
 
+    initializeCustomerIdleAnimation();
+
     // resume ticking if tickets exist but the timer isn't running (e.g. after loading a save)
     if (state.tickets && state.tickets.length && !orderTimerInterval) {
         window.FoodTruck.startOrderTimer();
@@ -3168,7 +3242,44 @@ window.jQuery(document).on(":passagedisplay", function () {
     window.FoodTruck.initPrepAction();
     window.FoodTruck.updateTutorialHighlights();
     window.FoodTruckAudio.syncPassage();
-});</script><tw-passagedata pid="1" name="ActiveTicketWidget" tags="widget" position="100,100" size="100,100">&lt;&lt;widget &quot;activeTicket&quot;&gt;&gt;\
+});
+
+var customerIdleTimeout = null;
+
+function initializeCustomerIdleAnimation() {
+    if (customerIdleTimeout !== null) {
+        window.clearTimeout(customerIdleTimeout);
+        customerIdleTimeout = null;
+    }
+
+    var face = document.querySelector(".customer-face");
+    var prefersReducedMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!face || prefersReducedMotion) {
+        return;
+    }
+
+    var scheduleTilt = function () {
+        customerIdleTimeout = window.setTimeout(function () {
+            customerIdleTimeout = null;
+            if (!document.documentElement.contains(face)) {
+                return;
+            }
+
+            face.classList.add("is-tilting");
+            customerIdleTimeout = window.setTimeout(function () {
+                customerIdleTimeout = null;
+                face.classList.remove("is-tilting");
+                if (document.documentElement.contains(face)) {
+                    scheduleTilt();
+                }
+            }, 900);
+        }, 6000 + Math.random() * 10000);
+    };
+
+    scheduleTilt();
+}</script><tw-passagedata pid="1" name="ActiveTicketWidget" tags="widget" position="100,100" size="100,100">&lt;&lt;widget &quot;activeTicket&quot;&gt;&gt;\
 &lt;&lt;set _wOrder = FoodTruck.getActiveOrder()&gt;&gt;\
 &lt;&lt;if _wOrder&gt;&gt;\
 &lt;div class=&quot;ticket-box compact-ticket&quot;&gt;\
@@ -3212,11 +3323,11 @@ window.jQuery(document).on(":passagedisplay", function () {
 &lt;&lt;/widget&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="Start" tags="" position="475,100" size="100,100">&lt;div class=&quot;phone start-screen&quot;&gt;\
     &lt;h1&gt;Food Truck&lt;/h1&gt;\
     &lt;p&gt;Serve customers, prepare delicious meals, and grow your food truck.&lt;/p&gt;\
-    &lt;img class=&quot;start-icon&quot; src=&quot;../../img/diet/FoodTruckICON.webp&quot; width=&quot;208&quot; height=&quot;208&quot; alt=&quot;Food truck icon&quot; decoding=&quot;async&quot;&gt;\
+    &lt;img class=&quot;start-icon&quot; src=&quot;../../img/diet/FoodTruckICON.png&quot; width=&quot;208&quot; height=&quot;208&quot; alt=&quot;Food truck icon&quot; decoding=&quot;async&quot;&gt;\
     &lt;div class=&quot;action-button start-actions&quot;&gt;\
         &lt;&lt;button &quot;Start Day&quot; &quot;ChooseMenu&quot;&gt;&gt;&lt;&lt;run FoodTruck.endTutorial()&gt;&gt;&lt;&lt;run FoodTruck.beginMenuSelection()&gt;&gt;&lt;&lt;/button&gt;&gt;\
         &lt;&lt;button &quot;Play Tutorial&quot; &quot;TakeOrderScreen&quot;&gt;&gt;&lt;&lt;run FoodTruck.startTutorial()&gt;&gt;&lt;&lt;/button&gt;&gt;\
-        &lt;&lt;button &quot;Toggle Debug Mode&quot; &quot;Start&quot;&gt;&gt;&lt;&lt;run FoodTruck.toggleDebugMode()&gt;&gt;&lt;&lt;/button&gt;&gt;\
+        &lt;!-- &lt;&lt;button &quot;Toggle Debug Mode&quot; &quot;Start&quot;&gt;&gt;&lt;&lt;run FoodTruck.toggleDebugMode()&gt;&gt;&lt;&lt;/button&gt;&gt; --&gt;\
     &lt;/div&gt;\
 &lt;/div&gt;\</tw-passagedata><tw-passagedata pid="5" name="ChooseMenu" tags="" position="600,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
     &lt;&lt;phoneBackground&gt;&gt;\
@@ -3249,10 +3360,13 @@ window.jQuery(document).on(":passagedisplay", function () {
         &lt;span&gt;&lt;strong&gt;Completed:&lt;/strong&gt; $dayScore&lt;/span&gt;\
     &lt;/div&gt;\
     &lt;hr&gt;\
+    &lt;&lt;set _customerOrder = FoodTruck.getActiveOrder()&gt;&gt;\
     &lt;section class=&quot;customer-panel&quot;&gt;\
         &lt;div class=&quot;customer-window&quot;&gt;\
             &lt;img class=&quot;customer-background&quot; src=&quot;../../img/diet/ParkBG.webp&quot; width=&quot;660&quot; height=&quot;369&quot; alt=&quot;&quot; decoding=&quot;async&quot;&gt;\
-            &lt;div class=&quot;customer-face&quot; role=&quot;img&quot; aria-label=&quot;Placeholder customer face&quot;&gt;🙂&lt;/div&gt;\
+            &lt;&lt;if _customerOrder&gt;&gt;\
+                &lt;div class=&quot;customer-face&quot; role=&quot;img&quot; aria-label=&quot;&lt;&lt;print _customerOrder.custName&gt;&gt;&quot;&gt;&lt;span class=&quot;customer-face-emoji&quot;&gt;&lt;&lt;print FoodTruck.customerEmoji(_customerOrder.custName)&gt;&gt;&lt;/span&gt;&lt;/div&gt;\
+            &lt;&lt;/if&gt;&gt;\
         &lt;/div&gt;\
     &lt;/section&gt;\
     &lt;div class=&quot;ticket-row&quot;&gt;\
