@@ -206,10 +206,10 @@ body {
     align-items: center;
     justify-content: center;
     padding: 0;
-    cursor: pointer;
-    transition: transform .12s, background .12s;
+    cursor: default;
+    user-select: none;
 }
-.bingo-cell:hover:not(.free):not(.marked) { transform: scale(1.06); background: #fff; }
+/* delete: .bingo-cell:hover:not(.free):not(.marked) { ... } */
 
 .bingo-cell.marked {
     background: #fde725;
@@ -219,7 +219,6 @@ body {
 
 .bingo-cell.free {
     background: #5ec962;
-    cursor: default;
     font-size: 1.1rem;
 }
 
@@ -603,6 +602,20 @@ body {
   color: #153b27;
   font-weight: 700;
   font-size: .8rem;
+}
+
+/* ---------- Bingo number video ---------- */
+.bingo-video {
+  width: 100%;
+  border-radius: 16px;
+  background: #000;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,.3);
+}
+
+#videoHint {
+  margin: 0;
+  font-weight: 700;
 }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "index.js" */
 
 let gameWon = false;
@@ -789,49 +802,19 @@ window.BingoGame = {
     
     // Move the selected bingo number to a random
     // unmarked position on the board.
-    movePosition: function (position) {
+    // Pick a random unmarked position (never the FREE space).
+    getRandomPosition: function () {
+        const available = Array.from({ length: 25 }, (_, i) => i)
+            .filter(i => i !== 12 && !gameState.markedPositions.includes(i));
 
-        if (
-            position === 12 ||
-            position < 0 ||
-            position > 24 ||
-            gameState.markedPositions.includes(position)
-        ) {
-            return position;
-        }
+        const position = this.getRandomElement(available);
 
-        // Find all available destination positions.
-        const availablePositions = Array.from(
-            { length: 25 },
-            (_, i) => i
-        ).filter(i =>
-            i !== 12 &&
-            i !== position &&
-            !gameState.markedPositions.includes(i)
-        );
+        return position === null ? -1 : position;
+    },
 
-        if (availablePositions.length === 0) {
-            return position;
-        }
-
-        // Choose a random destination.
-        const newPosition = this.getRandomElement(
-            availablePositions
-        );
-
-        // Swap the numbers.
-        // This preserves all numbers on the board.
-        const temp = gameState.boardNumbers[position];
-
-        gameState.boardNumbers[position] =
-            gameState.boardNumbers[newPosition];
-
-        gameState.boardNumbers[newPosition] = temp;
-
-        saveState();
-        this.syncToStory();
-
-        return newPosition;
+    // Called when the video ends.
+    videoFinished: function () {
+        Engine.play("Tasks");
     },
 
     // Get the bingo letter and number for a position.
@@ -1027,33 +1010,6 @@ BingoGame.syncToStory();
 
 // Start the daily reset timer.
 BingoGame.scheduleDailyReset();
-
-// Clicking an unmarked bingo cell opens the Tasks passage.
-document.addEventListener("click", function (event) {
-
-    const cell = event.target.closest(".bingo-cell");
-
-    if (!cell || cell.classList.contains("free")) {
-        return;
-    }
-
-    const position = Number(cell.dataset.index);
-
-    if (
-        gameState.markedPositions.includes(position)
-    ) {
-        return;
-    }
-
-    // Move the clicked number to a random position.
-    const newPosition = BingoGame.movePosition(position);
-
-    // Store its new location.
-    State.variables.selectedPosition = newPosition;
-
-    // Open the tasks passage.
-    Engine.play("Tasks");
-});
 
 /* twine-user-script #2: "tasks_questions.js" */
 
@@ -1450,6 +1406,8 @@ window.BingoData = {
         &lt;button data-passage=&quot;Home&quot; class=&quot;exit-btn&quot;&gt;Exit to Home&lt;/button&gt;\
     &lt;/div&gt;\
 &lt;/div&gt;\</tw-passagedata><tw-passagedata pid="6" name="AnswerQuestion" tags="" position="725,100" size="100,100">&lt;&lt;set $isCorrect = ($userAnswer === $randomQuestion.answer)&gt;&gt;\
+&lt;&lt;set $selectedPosition = BingoGame.getRandomPosition()&gt;&gt;\
+&lt;&lt;run BingoGame.markPosition($selectedPosition)&gt;&gt;\
 &lt;&lt;if $isCorrect&gt;&gt;\
     &lt;&lt;goto &quot;Explanation Positive&quot;&gt;&gt;\
 &lt;&lt;else&gt;&gt;\
@@ -1468,7 +1426,6 @@ window.BingoData = {
                 &lt;/h2&gt;\
             &lt;/div&gt;\
             &lt;&lt;button &quot;View Board&quot;&gt;&gt;\
-                &lt;&lt;run BingoGame.markPosition($selectedPosition)&gt;&gt;\
                 &lt;&lt;if BingoGame.checkBingo()&gt;&gt;\
                     &lt;&lt;goto &quot;Congratulations&quot;&gt;&gt;\
                 &lt;&lt;else&gt;&gt;\
@@ -1492,7 +1449,6 @@ window.BingoData = {
                 &lt;/h2&gt;\
             &lt;/div&gt;\
             &lt;&lt;button &quot;View Board&quot;&gt;&gt;\
-                &lt;&lt;run BingoGame.markPosition($selectedPosition)&gt;&gt;\
                 &lt;&lt;if BingoGame.checkBingo()&gt;&gt;\
                     &lt;&lt;goto &quot;Congratulations&quot;&gt;&gt;\
                 &lt;&lt;else&gt;&gt;\
@@ -1521,36 +1477,41 @@ window.BingoData = {
         &lt;&lt;/button&gt;&gt;\
         &lt;button data-passage=&quot;Home&quot; class=&quot;exit-btn&quot;&gt;Exit to Home&lt;/button&gt;\
     &lt;/div&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="BingoBoard" tags="" position="1225,100" size="100,100">&lt;&lt;nobr&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="BingoVideo" tags="" position="1225,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div class=&quot;screen&quot;&gt;\
+        &lt;h1&gt;Get Your Bingo Number&lt;/h1&gt;\
+        &lt;p id=&quot;videoHint&quot;&gt;Tap the video to play it.&lt;/p&gt;\
+        &lt;video id=&quot;bingoVideo&quot; class=&quot;bingo-video&quot; src=&quot;assets/AdobeStock_646352899-1.mp4&quot; playsinline preload=&quot;auto&quot; onclick=&quot;if (this.paused) { this.play(); }&quot; onplay=&quot;document.getElementById(&#39;videoHint&#39;).style.display=&#39;none&#39;&quot; onended=&quot;BingoGame.videoFinished()&quot; onerror=&quot;document.getElementById(&#39;videoFallback&#39;).style.display=&#39;block&#39;&quot;&gt;&lt;/video&gt;\
+        &lt;div id=&quot;videoFallback&quot; style=&quot;display:none&quot;&gt;\
+            &lt;p&gt;The video couldn&#39;t be loaded.&lt;/p&gt;\
+            &lt;button data-passage=&quot;Tasks&quot;&gt;Continue&lt;/button&gt;\
+        &lt;/div&gt;\
+        &lt;button data-passage=&quot;BingoBoard&quot; class=&quot;exit-btn&quot;&gt;Back to Board&lt;/button&gt;\
+    &lt;/div&gt;\
+&lt;/div&gt;\</tw-passagedata><tw-passagedata pid="11" name="BingoBoard" tags="" position="100,225" size="100,100">&lt;&lt;nobr&gt;&gt;
 &lt;div class=&quot;phone&quot;&gt;
     &lt;div class=&quot;bingo-game&quot;&gt;
         &lt;h1&gt;Good Luck!&lt;/h1&gt;
         &lt;div class=&quot;bingo-board&quot;&gt;
-            &lt;!-- Column headers --&gt;
             &lt;div class=&quot;bingo-header&quot;&gt;B&lt;/div&gt;
             &lt;div class=&quot;bingo-header&quot;&gt;I&lt;/div&gt;
             &lt;div class=&quot;bingo-header&quot;&gt;N&lt;/div&gt;
             &lt;div class=&quot;bingo-header&quot;&gt;G&lt;/div&gt;
             &lt;div class=&quot;bingo-header&quot;&gt;O&lt;/div&gt;
-            &lt;!-- Generate all 25 bingo positions --&gt;
             &lt;&lt;for _i = 0; _i &lt; 25; _i++&gt;&gt;
                 &lt;&lt;if _i === 12&gt;&gt;
-                    &lt;button class=&quot;bingo-cell free marked&quot;
-                        data-index=&quot;12&quot;
-                        disabled&gt;
-                        FREE
-                    &lt;/button&gt;
+                    &lt;div class=&quot;bingo-cell free marked&quot;&gt;FREE&lt;/div&gt;
                 &lt;&lt;elseif $markedPositions.includes(_i)&gt;&gt;
-                    &lt;&lt;print &#39;&lt;button class=&quot;bingo-cell marked&quot; data-index=&quot;&#39; + _i + &#39;&quot;&gt;&#39; + $bingoNumbers[_i] + &#39;&lt;/button&gt;&#39;&gt;&gt;
+                    &lt;div class=&quot;bingo-cell marked&quot;&gt;&lt;&lt;print $bingoNumbers[_i]&gt;&gt;&lt;/div&gt;
                 &lt;&lt;else&gt;&gt;
-                    &lt;&lt;print &#39;&lt;button class=&quot;bingo-cell&quot; data-index=&quot;&#39; + _i + &#39;&quot;&gt;&#39; + $bingoNumbers[_i] + &#39;&lt;/button&gt;&#39;&gt;&gt;
+                    &lt;div class=&quot;bingo-cell&quot;&gt;&lt;&lt;print $bingoNumbers[_i]&gt;&gt;&lt;/div&gt;
                 &lt;&lt;/if&gt;&gt;
             &lt;&lt;/for&gt;&gt;
         &lt;/div&gt;
-        &lt;button class=&quot;bingo-reset non-bingo-btn&quot;
-            onclick=&quot;BingoGame.resetBoard()&quot;&gt;
-            Reset Board
-        &lt;/button&gt;
+        &lt;&lt;if $unmarkedPositions.length &gt; 0&gt;&gt;
+            &lt;button class=&quot;non-bingo-btn&quot; data-passage=&quot;BingoVideo&quot;&gt;Get Bingo Number&lt;/button&gt;
+        &lt;&lt;/if&gt;&gt;
+        &lt;button class=&quot;bingo-reset non-bingo-btn&quot; onclick=&quot;BingoGame.resetBoard()&quot;&gt;Reset Board&lt;/button&gt;
         &lt;button data-passage=&quot;Home&quot; class=&quot;exit-btn&quot;&gt;Exit to Home&lt;/button&gt;
     &lt;/div&gt;
 &lt;/div&gt;

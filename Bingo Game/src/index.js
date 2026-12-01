@@ -183,49 +183,19 @@ window.BingoGame = {
     
     // Move the selected bingo number to a random
     // unmarked position on the board.
-    movePosition: function (position) {
+    // Pick a random unmarked position (never the FREE space).
+    getRandomPosition: function () {
+        const available = Array.from({ length: 25 }, (_, i) => i)
+            .filter(i => i !== 12 && !gameState.markedPositions.includes(i));
 
-        if (
-            position === 12 ||
-            position < 0 ||
-            position > 24 ||
-            gameState.markedPositions.includes(position)
-        ) {
-            return position;
-        }
+        const position = this.getRandomElement(available);
 
-        // Find all available destination positions.
-        const availablePositions = Array.from(
-            { length: 25 },
-            (_, i) => i
-        ).filter(i =>
-            i !== 12 &&
-            i !== position &&
-            !gameState.markedPositions.includes(i)
-        );
+        return position === null ? -1 : position;
+    },
 
-        if (availablePositions.length === 0) {
-            return position;
-        }
-
-        // Choose a random destination.
-        const newPosition = this.getRandomElement(
-            availablePositions
-        );
-
-        // Swap the numbers.
-        // This preserves all numbers on the board.
-        const temp = gameState.boardNumbers[position];
-
-        gameState.boardNumbers[position] =
-            gameState.boardNumbers[newPosition];
-
-        gameState.boardNumbers[newPosition] = temp;
-
-        saveState();
-        this.syncToStory();
-
-        return newPosition;
+    // Called when the video ends.
+    videoFinished: function () {
+        Engine.play("Tasks");
     },
 
     // Get the bingo letter and number for a position.
@@ -421,31 +391,4 @@ BingoGame.syncToStory();
 
 // Start the daily reset timer.
 BingoGame.scheduleDailyReset();
-
-// Clicking an unmarked bingo cell opens the Tasks passage.
-document.addEventListener("click", function (event) {
-
-    const cell = event.target.closest(".bingo-cell");
-
-    if (!cell || cell.classList.contains("free")) {
-        return;
-    }
-
-    const position = Number(cell.dataset.index);
-
-    if (
-        gameState.markedPositions.includes(position)
-    ) {
-        return;
-    }
-
-    // Move the clicked number to a random position.
-    const newPosition = BingoGame.movePosition(position);
-
-    // Store its new location.
-    State.variables.selectedPosition = newPosition;
-
-    // Open the tasks passage.
-    Engine.play("Tasks");
-});
 
