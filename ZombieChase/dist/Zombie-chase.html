@@ -493,7 +493,6 @@ setup.totalWalked = 0
 
 // Sends messages from Twine to Flutter.
 setup.sendFlutterMessage = function (type, extraData = {}) {
-	return
 	console.log("Twine is sending message to Flutter:", type);
 
 	if (window.FlutterBridge &&
@@ -895,8 +894,6 @@ setup.redeem = function redeem(stepsWalked) {
 					}
 
 					let percentOfZombiesLeft = Math.trunc(setup.zombieAmount / setup.ogZombieAmount * 100)
-					console.log(`Percent of Zombies: ${percentOfZombiesLeft}`)
-					console.log(`Math: ${setup.zombieAmount} / ${setup.ogZombieAmount} * 100`)
 					let currentVideo = videoSource.src
 					let newVideo = videoSource.src
 
@@ -916,7 +913,6 @@ setup.redeem = function redeem(stepsWalked) {
 					}
 
 					if (newVideo != currentVideo) {
-						console.log(`Swapping Video For: ${newVideo}`)
 						setup.swapVideo(videoPlayer, videoSource, newVideo)
 					}
 					break;
