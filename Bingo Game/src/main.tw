@@ -272,7 +272,7 @@ Medical Bingo
             <p>The video couldn't be loaded.</p>\
             <button data-passage="Tasks">Continue</button>\
         </div>\
-        <button data-passage="BingoBoard" class="exit-btn">Back to Board</button>\
+        <button data-passage="Home" class="exit-btn">Exit to Home</button>\
     </div>\
 </div>\
 
