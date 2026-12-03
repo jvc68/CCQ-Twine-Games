@@ -217,7 +217,7 @@
             </div>\
         <</if>>\
     <<else>>\
-        <p>Select an ingredient from the assembly station to prepare it.</p>\
+        <p>You can only have 3 ingredients at a time. Please fulfill your order or clear your tray to select a new ingredient.</p>\
     <</if>>\
     <div class="passage-nav">\
         <<button "Assembly Station" "AssemblyStation">><<run FoodTruck.returnToAssembly()>><</button>>\
