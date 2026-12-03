@@ -5,7 +5,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "tweego -o dist/index.html scripts/ data/ src/",
+    "build": "tweego -o dist/capstone_vascular_village_stories.html scripts/ data/ src/",
     "watch": "nodemon --watch src --watch data --watch scripts --ext twee,js,css --exec \"npm run build\""
   },
   "keywords": [],

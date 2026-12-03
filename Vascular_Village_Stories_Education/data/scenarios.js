@@ -8,6 +8,7 @@ setup.scenarios.bodyScenarios = {
     heartUnderPressure: {
         title: "Heart Under Pressure",
         description: "Ruby discovers that blood pressure is too high! Let's explore how the heart pumps blood and why healthy blood pressure matters!",
+        video: "../../img/education/Scenario4.mp4",
 
         activities: [
             "bloodPressureBasics",
@@ -27,6 +28,7 @@ setup.scenarios.bodyScenarios = {
     vesselTrouble: {
         title: "Vessel Trouble",
         description: "Ruby discovers that blood vessels are under pressure! Let's explore how healthy blood vessels help blood flow around the body!",
+        video: "../../img/education/Scenario5.mp4",
 
         activities: [
             "vesselExplorer",
@@ -46,6 +48,7 @@ setup.scenarios.bodyScenarios = {
     healthyChoicesChallenge: {
         title: "Ruby's Healthy Choices Challenge",
         description: "Ruby wants to keep her heart healthy! Let's discover how food, exercise and everyday habits can help manage blood pressure!",
+        video: "../../img/education/Scenario6.mp4",
 
         activities: [
             "saltDetective",
