@@ -267,7 +267,7 @@ Medical Bingo
     <div class="screen">\
         <h1>Get Your Bingo Number</h1>\
         <p id="videoHint">Tap the video to play it.</p>\
-        <video id="bingoVideo" class="bingo-video" src="assets/AdobeStock_646352899-1.mp4" playsinline preload="auto" onclick="if (this.paused) { this.play(); }" onplay="document.getElementById('videoHint').style.display='none'" onended="BingoGame.videoFinished()" onerror="document.getElementById('videoFallback').style.display='block'"></video>\
+        <video id="bingoVideo" class="bingo-video" src="../../img/bingo/AdobeStock_646352899-1.mp4" playsinline preload="auto" onclick="if (this.paused) { this.play(); }" onplay="document.getElementById('videoHint').style.display='none'" onended="BingoGame.videoFinished()" onerror="document.getElementById('videoFallback').style.display='block'"></video>\
         <div id="videoFallback" style="display:none">\
             <p>The video couldn't be loaded.</p>\
             <button data-passage="Tasks">Continue</button>\
