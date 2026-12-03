@@ -105,11 +105,10 @@ var saveAs=saveAs||navigator.msSaveBlob&&navigator.msSaveBlob.bind(navigator)||f
 }
 
 body {
-    font-family: 'Atkinson Hyperlegible', system-ui, -apple-system,
-                 "Segoe UI", sans-serif;
-    background-color: #d1e8e8;
-    margin: 0;
-    padding: 1.5em 0;
+    font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: #d1e8e8;
+  margin: 0;
+  padding: 1.5em 0;
 }
 
 /* Hide SugarCube's sidebar */
@@ -117,20 +116,24 @@ body {
     display: none;
 }
 
-/* Phone frame — compact, soft dark viridis teal */
 #story {
-  background: linear-gradient(180deg, #440154 0%, #3b528b 50%, #21918c 100%);
+  margin: 0 auto;
+  max-width: 380px;
+  padding: 0;
+}
+
+/* Phone frame — compact, soft dark viridis teal */
+.phone{
+  background: linear-gradient(180deg, #440154	 0%, #3b528b 50%, #21918c 100%);
   border-radius: 32px;
   padding: 25px;
   overflow: hidden;
   box-shadow: 0 8px 30px rgba(0,0,0,0.18);
   color: white;
-  position: relative;
   min-height: 660px;
   max-height: 100px;
   width: 100%;
-  max-width: 340px;
-  margin: 0 auto;
+  max-width: 100%;
   font-family: 'Atkinson Hyperlegible', system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -253,23 +256,12 @@ body {
     margin: 4px 0;
 }
 
-#scenario-body-map .body-map {
+.body-map {
     position: relative;
     width: 100%;
     max-width: 340px;
-    height: 400px;
-    margin: 8px auto 0;
-}
-
-/* Human body image underneath the circles */
-.body-map-image {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    top: 0;
-    left: 0;
-    z-index: 1;
+    height: 290px;
+    margin: 8px auto 10px;
 }
 
 /* Five topic circles */
@@ -292,43 +284,40 @@ body {
 
 /* Arrange the circles like a human body */
 /* Brain — top centre */
-/* Brain — head */
 .body-circle.head {
-    top: 12%;
+    top: 0;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
     background: #f5c2e7;
 }
 
-/* Blood cells — left side */
+/* Lungs — middle left */
 .body-circle.left {
-    top: 43%;
-    left: 25%;
-    transform: translate(-50%, -50%);
+    top: 100px;
+    left: 15%;
     background: #89c2d9;
 }
 
-/* Heart — centre of chest */
+/* Heart — middle right */
 .body-circle.center {
-    top: 40%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    top: 100px;
+    left: 85%;
+    transform: translateX(-100%);
     background: #f08080;
 }
 
-/* Blood vessels — right side */
+/* Blood vessels — bottom left */
 .body-circle.right {
-    top: 43%;
-    left: 75%;
-    transform: translate(-50%, -50%);
+    top: 200px;
+    left: 15%;
     background: #8bd3a8;
 }
 
-/* Lungs — lower chest */
+/* Blood cells — bottom right */
 .body-circle.legs {
-    top: 59%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    top: 200px;
+    left: 85%;
+    transform: translateX(-100%);
     background: #f4c95d;
 }
 /* Make the links fill each circle */
@@ -346,10 +335,17 @@ body {
 
 .body-circle:hover {
     filter: brightness(1.1);
-    transform: translate(-50%, -50%) scale(1.05);
+    transform: scale(1.05);
 }
 
+.body-circle.head:hover {
+    transform: translateX(-50%) scale(1.05);
+}
 
+.body-circle.center:hover,
+.body-circle.legs:hover {
+    transform: translateX(-100%) scale(1.05);
+}
 
 .home-hint {
     margin-top: 10px;
@@ -639,7 +635,21 @@ body {
     border: 4px solid #FFD700;
     box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
     z-index: 2;
-    transform: translate(-50%, -50%) scale(1.08);
+}
+
+/* Keep highlighted circles in their original positions */
+.body-circle.head.scenario-highlighted {
+    transform: translateX(-50%) scale(1.08);
+}
+
+.body-circle.center.scenario-highlighted,
+.body-circle.legs.scenario-highlighted {
+    transform: translateX(-100%) scale(1.08);
+}
+
+.body-circle.left.scenario-highlighted,
+.body-circle.right.scenario-highlighted {
+    transform: scale(1.08);
 }
 
 /* Body systems not connected to the selected scenario */
@@ -652,27 +662,11 @@ body {
     margin: 2px auto;
 }
 
-#scenario-body-map .body-map-image {
-    position: absolute;
-    width: 110%;
-    height: 110%;
-    object-fit: contain;
-    top: 35%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1;
-    pointer-events: none;
-}
-
-#scenario-body-map .body-circle {
-    z-index: 2;
-}
-
 .scenario-video {
     display: block;
-    width: 90%;
-    max-width: 420px;
-    max-height: 30vh;
+    width: 100%;
+    max-width: 500px;
+    max-height: 35vh;
     object-fit: contain;
     margin: 8px auto;
     border-radius: 12px;
@@ -706,41 +700,6 @@ body {
     align-items: center;
     gap: 8px;
     margin: 15px auto;
-}
-
-/* Brain — top centre */
-#scenario-body-map .body-circle.head {
-    top: 12%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-}
-
-/* Lungs — middle left */
-#scenario-body-map .body-circle.legs {
-    top: 37%;
-    left: 30%;
-    transform: translate(-50%, -50%);
-}
-
-/* Heartbeat — middle right */
-#scenario-body-map .body-circle.center {
-    top: 37%;
-    left: 70%;
-    transform: translate(-50%, -50%);
-}
-
-/* Blood cells — lower left */
-#scenario-body-map .body-circle.left {
-    top: 62%;
-    left: 25%;
-    transform: translate(-50%, -50%);
-}
-
-/* Blood vessels — lower right */
-#scenario-body-map .body-circle.right {
-    top: 62%;
-    left: 75%;
-    transform: translate(-50%, -50%);
 }</style><script role="script" id="twine-user-script" type="text/twine-javascript">/* twine-user-script #1: "scripts.js" */
 
 /*
@@ -1461,6 +1420,263 @@ body {
         container.appendChild(returnLink);
     };
 
+    // Generates the menu for scenario selection
+    // setup.renderScenarioMenu = function (containerId) {
+
+    //     // Retrieve the scenario dictionary
+    //     var scenarios = setup.scenarios &&
+    //         setup.scenarios.bodyScenarios;
+
+    //     // Find the HTML container where the menu will appear
+    //     var container = document.getElementById(containerId);
+
+    //     if (!scenarios || !container) {
+    //         console.error("Could not render scenario menu.");
+    //         return;
+    //     }
+
+    //     // Access SugarCube variables
+    //     var variables = State.variables;
+
+    //     // Set the default selected tab
+    //     if (variables.scenarioTab === undefined) {
+    //         variables.scenarioTab = "new";
+    //     }
+
+    //     var tab = variables.scenarioTab;
+
+    //     // Separate scenarios into New and Completed lists
+    //     var newScenarios = [];
+    //     var completedScenarios = [];
+
+    //     Object.keys(scenarios).forEach(function (scenarioId) {
+
+    //         var scenario = scenarios[scenarioId];
+
+    //         // Check whether all activities in this scenario are completed
+    //         var isCompleted =
+    //             setup.checkScenarioCompletion(scenarioId) ||
+    //             variables.replayingScenarioId === scenarioId;
+
+    //         if (isCompleted) {
+    //             completedScenarios.push({
+    //                 id: scenarioId,
+    //                 data: scenario
+    //             });
+    //         }
+    //         else {
+    //             newScenarios.push({
+    //                 id: scenarioId,
+    //                 data: scenario
+    //             });
+    //         }
+    //     });
+
+    //     // Choose the list for the selected tab
+    //     var visibleScenarios =
+    //         tab === "completed" ? completedScenarios : newScenarios;
+        
+    //     // Calculate the number of pages (three scenarios per page)
+    //     var scenariosPerPage = 3;
+    //     var pageCount = Math.max(
+    //         1,
+    //         Math.ceil(visibleScenarios.length / scenariosPerPage)
+    //     );
+
+    //     // Set the default page
+    //     if (variables.scenarioPage === undefined) {
+    //         variables.scenarioPage = 1;
+    //     }
+
+    //     var page = variables.scenarioPage;
+
+    //     // Keep the selected page within the available range
+    //     if (page < 1) {
+    //         page = 1;
+    //     }
+
+    //     if (page > pageCount) {
+    //         page = pageCount;
+    //     }
+
+    //     variables.scenarioPage = page;
+
+    //     // Select the scenarios to display on this page
+    //     var start = (page - 1) * scenariosPerPage;
+
+    //     var scenariosToDisplay = visibleScenarios.slice(
+    //         start,
+    //         start + scenariosPerPage
+    //     );
+
+    //     // Clear the existing menu
+    //     container.replaceChildren();
+
+    //     // Set menu CSS classes
+    //     var wrapper = container;
+    //     wrapper.className = "activity-page scenario-menu";
+
+    //     // Create New and Completed tabs
+    //     var tabs = document.createElement("div");
+    //     tabs.className = "activity-tabs";
+
+    //     ["completed", "new"].forEach(function (tabName) {
+
+    //         var link = document.createElement("a");
+    //         link.href = "#";
+
+    //         link.textContent =
+    //             tabName === "completed" ? "Completed" : "New";
+
+    //         // Highlight the currently selected tab
+    //         if (tabName === tab) {
+    //             link.classList.add("active");
+    //         }
+
+    //         link.addEventListener("click", function (event) {
+    //             event.preventDefault();
+
+    //             variables.scenarioTab = tabName;
+    //             variables.scenarioPage = 1;
+
+    //             // Return to the scenario menu to refresh the cards
+    //             Engine.play("ScenarioMenu");
+    //         });
+
+    //         tabs.appendChild(link);
+    //     });
+
+    //     wrapper.appendChild(tabs);
+
+    //     // Create the scenario card list
+    //     var list = document.createElement("div");
+    //     list.className = "activity-list";
+
+    //     // Create a card for each scenario in the selected tab
+    //     scenariosToDisplay.forEach(function (item) {
+
+    //         var scenarioId = item.id;
+    //         var scenario = item.data;
+
+    //         // Create the scenario card
+    //         var card = document.createElement("div");
+    //         card.className = "activity-card";
+
+    //         var isCompleted =
+    //             setup.checkScenarioCompletion(scenarioId) ||
+    //             variables.replayingScenarioId === scenarioId;
+
+    //         // Style completed scenario cards
+    //         if (isCompleted) {
+    //             card.classList.add("completed");
+    //         }
+
+    //         // Add the scenario title
+    //         var title = document.createElement("h3");
+    //         title.textContent = scenario.title;
+    //         card.appendChild(title);
+
+    //         // Add the scenario description
+    //         var description = document.createElement("p");
+    //         description.textContent = scenario.description;
+    //         card.appendChild(description);
+
+    //         // Display completion status
+    //         if (isCompleted) {
+    //             var completedLabel = document.createElement("span");
+    //             completedLabel.className = "completed-label";
+    //             completedLabel.textContent = "✓ Completed  ";
+    //             card.appendChild(completedLabel);
+    //         }
+
+    //         // Create the Choose or Replay Scenario link
+    //         var choose = document.createElement("a");
+    //         choose.href = "#";
+
+    //         choose.textContent = isCompleted
+    //             ? "↻ Replay Scenario"
+    //             : "Choose Scenario →";
+
+    //         choose.addEventListener("click", function (event) {
+    //             event.preventDefault();
+
+    //             // Remember which scenario the player selected
+    //             variables.selectedScenarioId = scenarioId;
+
+    //             // Check whether this scenario is already being replayed
+    //             var replayAlreadyInProgress =
+    //                 variables.replayingScenarioId === scenarioId;
+
+    //             // Only reset progress when STARTING a new replay
+    //             if (isCompleted && !replayAlreadyInProgress) {
+
+    //                 // Remember that this scenario is being replayed
+    //                 variables.replayingScenarioId = scenarioId;
+
+    //                 // Reset all activities belonging to this scenario
+    //                 scenario.activities.forEach(function (activityId) {
+
+    //                     var result = setup.getScenarioActivity(activityId);
+
+    //                     if (!result) {
+    //                         return;
+    //                     }
+
+    //                     var activityKey =
+    //                         result.category + "." + activityId;
+
+    //                     if (variables.activityProgress &&
+    //                         variables.activityProgress[activityKey]) {
+
+    //                         variables.activityProgress[activityKey].completed = false;
+    //                         variables.activityProgress[activityKey].correctChoices = [];
+    //                     }
+    //                 });
+    //             }
+
+    //             // Go to the scenario body map passage
+    //             Engine.play("ScenarioBodyMap");
+    //         });
+
+    //         card.appendChild(choose);
+
+    //         // Add the card to the scenario list
+    //         list.appendChild(card);
+    //     });
+
+    //     wrapper.appendChild(list);
+
+    //     // Create pagination controls
+    //     var pagination = document.createElement("div");
+    //     pagination.className = "activity-pagination";
+
+    //     // Generate page buttons
+    //     for (var pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
+    //         (function (number) {
+
+    //             var link = document.createElement("a");
+    //             link.href = "#";
+    //             link.textContent = String(number);
+
+    //             // Highlight the current page
+    //             if (number === page) {
+    //                 link.classList.add("active");
+    //             }
+
+    //             link.addEventListener("click", function (event) {
+    //                 event.preventDefault();
+
+    //                 variables.scenarioPage = number;
+    //                 Engine.play("ScenarioMenu");
+    //             });
+
+    //             pagination.appendChild(link);
+
+    //         })(pageNumber);
+    //     }
+
+    //     wrapper.appendChild(pagination);
+    // };    
     setup.renderScenarioMenu = function (containerId) {
 
         var container = document.getElementById(containerId);
@@ -1478,7 +1694,7 @@ body {
         var scenarios = setup.scenarios.bodyScenarios;
 
         // Number of scenarios displayed per page
-        var scenariosPerPage = 2;
+        var scenariosPerPage = 3;
 
         // Current tab and page
         var currentTab = "new";
@@ -1588,9 +1804,13 @@ body {
                 title.textContent = scenario.title;
                 card.appendChild(title);
 
-                // Display video if available, otherwise display description
-                if (scenario.video)
-                {
+                // Scenario description
+                var description = document.createElement("p");
+                description.textContent = scenario.description;
+                card.appendChild(description);
+
+                // Scenario video
+                if (scenario.video) {
 
                     var video = document.createElement("video");
 
@@ -1601,18 +1821,6 @@ body {
                     video.className = "scenario-video";
 
                     card.appendChild(video);
-
-                }
-                else
-                {
-
-                    var description = document.createElement("p");
-
-                    description.textContent = scenario.description;
-                    description.className = "scenario-description";
-
-                    card.appendChild(description);
-
                 }
 
                 // Completed label
@@ -1799,14 +2007,6 @@ body {
         // Create the body map
         var bodyMap = document.createElement("div");
         bodyMap.className = "body-map";
-
-        // Add the human body image underneath the circles
-        var bodyImage = document.createElement("img");
-        bodyImage.src = "../../img/education/HumanBody.png";
-        bodyImage.alt = "Outline of the human body";
-        bodyImage.className = "body-map-image";
-
-        bodyMap.appendChild(bodyImage);
 
         // Map activity categories to body map circles
         var bodySystems = {
@@ -3602,7 +3802,6 @@ setup.scenarios.bodyScenarios = {
     heartUnderPressure: {
         title: "Heart Under Pressure",
         description: "Ruby discovers that blood pressure is too high! Let's explore how the heart pumps blood and why healthy blood pressure matters!",
-        video: "../../img/education/Scenario4.mp4",
 
         activities: [
             "bloodPressureBasics",
@@ -3622,7 +3821,6 @@ setup.scenarios.bodyScenarios = {
     vesselTrouble: {
         title: "Vessel Trouble",
         description: "Ruby discovers that blood vessels are under pressure! Let's explore how healthy blood vessels help blood flow around the body!",
-        video: "../../img/education/Scenario5.mp4",
 
         activities: [
             "vesselExplorer",
@@ -3642,7 +3840,6 @@ setup.scenarios.bodyScenarios = {
     healthyChoicesChallenge: {
         title: "Ruby's Healthy Choices Challenge",
         description: "Ruby wants to keep her heart healthy! Let's discover how food, exercise and everyday habits can help manage blood pressure!",
-        video: "../../img/education/Scenario6.mp4",
 
         activities: [
             "saltDetective",
@@ -3662,7 +3859,7 @@ setup.scenarios.bodyScenarios = {
     sittingAllDay: {
         title: "We've Been Sitting Around All Day",
         description: "Our body has spent most of the day sitting down. Let's discover how moving our bodies can help us stay healthy!",
-   
+
         // Activities connected to this scenario
         activities: [
             "redCellRescue",
@@ -3735,154 +3932,171 @@ setup.scenarios.bodyScenarios = {
         }
     }
 
-};</script><tw-passagedata pid="1" name="Start" tags="" position="625,275" size="100,100">&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h3&gt;Welcome to Vascular Village Stories!&lt;/h3&gt;&lt;p&gt;Meet Ruby, your guide on an amazing adventure inside the human body! 🔬&lt;/p&gt;
-    &lt;video
-        class=&quot;scenario-video&quot;
-        src=&quot;../../img/education/welcomeMessage.mp4&quot;
-        controls
-        playsinline
-        preload=&quot;metadata&quot;&gt;
-    &lt;/video&gt;
+};</script><tw-passagedata pid="1" name="Start" tags="" position="100,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h3&gt;Welcome to Vascular Village!&lt;/h3&gt;&lt;p&gt;Meet Ruby, your guide on an amazing adventure inside the human body! 🔬&lt;/p&gt;&lt;p&gt;Follow Ruby as she explores the body&#39;s incredible systems, discovers how they work together, and learns about the importance of keeping blood pressure healthy.&lt;/p&gt;&lt;p&gt;From the heart pumping blood to the blood vessels carrying it around the body, every discovery helps Ruby understand hypertension and how healthy choices can protect our bodies!&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Are you ready to join Ruby and explore the wonders of Vascular Village?&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;start-buttons&quot;&gt;&lt;&lt;button &quot;Let&#39;s Explore!&quot;&gt;&gt;&lt;&lt;goto &quot;ScenarioMenu&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;&lt;button &quot;🎓 Tutorial&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialRuby&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 
-    &lt;div class=&quot;start-buttons&quot;&gt;
-        &lt;&lt;button &quot;Let&#39;s Explore!&quot;&gt;&gt;
-            &lt;&lt;goto &quot;ScenarioMenu&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-
-        &lt;&lt;button &quot;🎓 Tutorial&quot;&gt;&gt;
-            &lt;&lt;goto &quot;TutorialRuby&quot;&gt;&gt;
-        &lt;&lt;/button&gt;&gt;
-    &lt;/div&gt;
-
-&lt;/div&gt;
 
 /* MAIN HOME SCREEN  */
-/* can find body in adobe stock for main screen */</tw-passagedata><tw-passagedata pid="2" name="HomeScreen" tags="" position="225,100" size="100,100">&lt;div class=&quot;home-screen&quot;&gt;
-    &lt;h1&gt;Vascular Village Stories&lt;/h1&gt;&lt;p&gt;Choose a part of your health journey!&lt;/p&gt;&lt;div class=&quot;body-map&quot;&gt;
-        &lt;div class=&quot;body-circle head&quot;&gt;
-            [[🧠Brain-&gt;Brain]]
-        &lt;/div&gt;
-        &lt;div class=&quot;body-circle left&quot;&gt;
-            [[🩸Blood Cells-&gt;Blood Cells]]
-        &lt;/div&gt;
-        &lt;div class=&quot;body-circle center&quot;&gt;
-            [[❤️Heartbeat-&gt;Heart]]
-        &lt;/div&gt;
-        &lt;div class=&quot;body-circle right&quot;&gt;
-            [[🩸Blood Vessels-&gt;Blood Vessels]]
-        &lt;/div&gt;
-        &lt;div class=&quot;body-circle legs&quot;&gt;
-            [[🫁Lungs-&gt;Lungs]]
-        &lt;/div&gt;
+/* can find body in adobe stock for main screen */</tw-passagedata><tw-passagedata pid="2" name="HomeScreen" tags="" position="225,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div class=&quot;home-screen&quot;&gt;
+        &lt;h1&gt;Vascular Village&lt;/h1&gt;&lt;p&gt;Choose a part of your health journey!&lt;/p&gt;&lt;div class=&quot;body-map&quot;&gt;
+            &lt;div class=&quot;body-circle head&quot;&gt;
+                [[🧠Brain-&gt;Brain]]
+            &lt;/div&gt;
+            &lt;div class=&quot;body-circle left&quot;&gt;
+                [[🩸Blood Cells-&gt;Blood Cells]]
+            &lt;/div&gt;
+            &lt;div class=&quot;body-circle center&quot;&gt;
+                [[❤️Heartbeat-&gt;Heart]]
+            &lt;/div&gt;
+            &lt;div class=&quot;body-circle right&quot;&gt;
+                [[🩸Blood Vessels-&gt;Blood Vessels]]
+            &lt;/div&gt;
+            &lt;div class=&quot;body-circle legs&quot;&gt;
+                [[🫁Lungs-&gt;Lungs]]
+            &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;p class=&quot;back-link &quot;&gt; &lt;&lt;button &quot;Let&#39;s Explore! →&quot;&gt;&gt;&lt;&lt;goto &quot;ScenarioMenu&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/p&gt;
+        &lt;p class=&quot;home-hint&quot;&gt;Tap a circle to begin exploring! Or take the tutorial to learn how activities work before you begin!&lt;/p&gt;&lt;div class=&quot;tutorial-home-button&quot;&gt;&lt;&lt;button &quot;🎓 Take the Tutorial&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialStart&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+    &lt;/div&gt;
+&lt;/div&gt;
+/* FOR BLOOD VESSELS */</tw-passagedata><tw-passagedata pid="3" name="Blood Vessels" tags="" position="350,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        setup.renderActivityMenu(&quot;bloodVessels&quot;, &quot;activity-menu&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="4" name="BloodVesselsActivity" tags="" position="475,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        var activityId = State.variables.selectedActivityId || &quot;longPause&quot;;
+        setup.renderActivity( &quot;bloodVessels&quot;, activityId, &quot;activity-content&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
 &lt;/div&gt;
 
-&lt;p class=&quot;back-link &quot;&gt; &lt;&lt;button &quot;Let&#39;s Explore! →&quot;&gt;&gt;&lt;&lt;goto &quot;ScenarioMenu&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/p&gt;
-    &lt;p class=&quot;home-hint&quot;&gt;Tap a circle to begin exploring! Or take the tutorial to learn how activities work before you begin!&lt;/p&gt;&lt;div class=&quot;tutorial-home-button&quot;&gt;&lt;&lt;button &quot;🎓 Take the Tutorial&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialStart&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+/* FOR BLOOD CELLS */</tw-passagedata><tw-passagedata pid="5" name="Blood Cells" tags="" position="600,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        setup.renderActivityMenu(&quot;bloodCells&quot;, &quot;activity-menu&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="6" name="BloodCellActivity" tags="" position="725,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        var activityId = State.variables.selectedActivityId || &quot;redCellRescue&quot;;
+        setup.renderActivity(&quot;bloodCells&quot;, activityId, &quot;activity-content&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
 &lt;/div&gt;
 
+/* FOR LUNGS */</tw-passagedata><tw-passagedata pid="7" name="Lungs" tags="" position="850,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        setup.renderActivityMenu(&quot;lungs&quot;, &quot;activity-menu&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="8" name="LungsActivity" tags="" position="975,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        var activityId = State.variables.selectedActivityId || &quot;oxygenAdventure&quot;;
+        setup.renderActivity( &quot;lungs&quot;, activityId,  &quot;activity-content&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;
 
-/* FOR BLOOD VESSELS */</tw-passagedata><tw-passagedata pid="3" name="Blood Vessels" tags="" position="350,100" size="100,100">&lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    setup.renderActivityMenu(&quot;bloodVessels&quot;, &quot;activity-menu&quot;);
-});
-&lt;&lt;/script&gt;&gt;</tw-passagedata><tw-passagedata pid="4" name="BloodVesselsActivity" tags="" position="475,100" size="100,100">&lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    var activityId = State.variables.selectedActivityId || &quot;longPause&quot;;
-    setup.renderActivity( &quot;bloodVessels&quot;, activityId, &quot;activity-content&quot;);
-});
-&lt;&lt;/script&gt;&gt;
+/* FOR HEART */</tw-passagedata><tw-passagedata pid="9" name="Heart" tags="" position="1100,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        setup.renderActivityMenu(&quot;heart&quot;, &quot;activity-menu&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="10" name="HeartActivity" tags="" position="1225,100" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        var activityId = State.variables.selectedActivityId || &quot;heartbeatHeroes&quot;;
+        setup.renderActivity(&quot;heart&quot;, activityId, &quot;activity-content&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;
 
-/* FOR BLOOD CELLS */</tw-passagedata><tw-passagedata pid="5" name="Blood Cells" tags="" position="600,100" size="100,100">&lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    setup.renderActivityMenu(&quot;bloodCells&quot;, &quot;activity-menu&quot;);
-});
-&lt;&lt;/script&gt;&gt;</tw-passagedata><tw-passagedata pid="6" name="BloodCellActivity" tags="" position="725,100" size="100,100">&lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    var activityId = State.variables.selectedActivityId || &quot;redCellRescue&quot;;
-    setup.renderActivity(&quot;bloodCells&quot;, activityId, &quot;activity-content&quot;);
-});
-&lt;&lt;/script&gt;&gt;
-
-/* FOR LUNGS */</tw-passagedata><tw-passagedata pid="7" name="Lungs" tags="" position="850,100" size="100,100">&lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    setup.renderActivityMenu(&quot;lungs&quot;, &quot;activity-menu&quot;);
-});
-&lt;&lt;/script&gt;&gt;</tw-passagedata><tw-passagedata pid="8" name="LungsActivity" tags="" position="975,100" size="100,100">&lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    var activityId = State.variables.selectedActivityId || &quot;oxygenAdventure&quot;;
-    setup.renderActivity( &quot;lungs&quot;, activityId,  &quot;activity-content&quot;);
-});
-&lt;&lt;/script&gt;&gt;
-
-/* FOR HEART */</tw-passagedata><tw-passagedata pid="9" name="Heart" tags="" position="1100,100" size="100,100">&lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    setup.renderActivityMenu(&quot;heart&quot;, &quot;activity-menu&quot;);
-});
-&lt;&lt;/script&gt;&gt;</tw-passagedata><tw-passagedata pid="10" name="HeartActivity" tags="" position="1225,100" size="100,100">&lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    var activityId = State.variables.selectedActivityId || &quot;heartbeatHeroes&quot;;
-    setup.renderActivity(&quot;heart&quot;, activityId, &quot;activity-content&quot;);
-});
-&lt;&lt;/script&gt;&gt;
-
-/* FOR BRAIN */</tw-passagedata><tw-passagedata pid="11" name="Brain" tags="" position="100,225" size="100,100">&lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    setup.renderActivityMenu(&quot;brain&quot;, &quot;activity-menu&quot;);
-});
-&lt;&lt;/script&gt;&gt;</tw-passagedata><tw-passagedata pid="12" name="BrainActivity" tags="" position="225,225" size="100,100">&lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    var activityId = State.variables.selectedActivityId || &quot;brainControlCenter&quot;;
-    setup.renderActivity(&quot;brain&quot;, activityId, &quot;activity-content&quot;);
-});
-&lt;&lt;/script&gt;&gt;
+/* FOR BRAIN */</tw-passagedata><tw-passagedata pid="11" name="Brain" tags="" position="100,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-menu&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        setup.renderActivityMenu(&quot;brain&quot;, &quot;activity-menu&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="12" name="BrainActivity" tags="" position="225,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;activity-content&quot;&gt;&lt;/div&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        var activityId = State.variables.selectedActivityId || &quot;brainControlCenter&quot;;
+        setup.renderActivity(&quot;brain&quot;, activityId, &quot;activity-content&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;
 
 
 /* LESSON LEARNED */
 
-/* individual lesson learned */</tw-passagedata><tw-passagedata pid="13" name="LessonLearned" tags="" position="350,225" size="100,100">&lt;div id=&quot;lesson-content&quot;&gt;&lt;/div&gt;
-&lt;&lt;run setTimeout(function () {
-    setup.renderLessonLearned(&quot;lesson-content&quot;);
-}, 0)&gt;&gt;
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    setup.renderActivityMenu(&quot;lungs&quot;, &quot;activity-menu&quot;);
-});
-&lt;&lt;/script&gt;&gt;
+/* individual lesson learned */</tw-passagedata><tw-passagedata pid="13" name="LessonLearned" tags="" position="350,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;lesson-content&quot;&gt;&lt;/div&gt;
+    &lt;&lt;run setTimeout(function () {
+        setup.renderLessonLearned(&quot;lesson-content&quot;);
+    }, 0)&gt;&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        setup.renderActivityMenu(&quot;lungs&quot;, &quot;activity-menu&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;
 
-/* scenario lesson learned  */</tw-passagedata><tw-passagedata pid="14" name="ScenarioLesson" tags="" position="475,225" size="100,100">&lt;div id=&quot;lesson-content&quot;&gt;&lt;/div&gt;
+/* scenario lesson learned  */</tw-passagedata><tw-passagedata pid="14" name="ScenarioLesson" tags="" position="475,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+    &lt;div id=&quot;lesson-content&quot;&gt;&lt;/div&gt;
 
-&lt;&lt;script&gt;&gt;
-$(document).one(&quot;:passagedisplay&quot;, function () {
-    setup.renderScenarioLesson(&quot;lesson-content&quot;);
-});
-&lt;&lt;/script&gt;&gt;
+    &lt;&lt;script&gt;&gt;
+    $(document).one(&quot;:passagedisplay&quot;, function () {
+        setup.renderScenarioLesson(&quot;lesson-content&quot;);
+    });
+    &lt;&lt;/script&gt;&gt;
+&lt;/div&gt;
 
-/* TUTORIAL */</tw-passagedata><tw-passagedata pid="15" name="TutorialRuby" tags="" position="600,225" size="100,100">&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Meet Ruby, Your Little Guide!&lt;/h2&gt;&lt;p&gt;I&#39;m a red blood cell, and I&#39;m part of your body&#39;s amazing circulatory system.&lt;/p&gt;&lt;p&gt;My job is to travel around your body, carrying oxygen to the places that need it. I travel through blood vessels, pass by the heart, and visit different parts of the body every day!&lt;/p&gt;&lt;p&gt;Together, we&#39;ll explore different body systems and discover how they work together to keep us healthy.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Are you ready to explore the body with me?&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Let&#39;s Go! →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialScenario&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="16" name="TutorialScenario" tags="" position="725,225" size="100,100">&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 1: Choose a Scenario&lt;/h2&gt;&lt;p&gt;A scenario is a real situation that helps us understand how the human body works and how our everyday choices can affect our health.&lt;/p&gt;&lt;p&gt;Each scenario contains several activities. By completing these activities, you&#39;ll discover how different parts of the body work together in each scenario.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Your mission is to explore the scenario and help me discover what is happening inside the body!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Continue →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialBodyMap&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="17" name="TutorialBodyMap" tags="" position="850,225" size="100,100">&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 2: Explore Body Map&lt;/h2&gt;&lt;p&gt;Once you choose a scenario, you&#39;ll see a map of the human body.&lt;/p&gt;&lt;p&gt;Each circle represents a body system in your scenario and dims when its activity is complete.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;🧠 Brain&lt;/li&gt;&lt;li&gt;🩸 Blood Cells&lt;/li&gt;&lt;li&gt;❤️ Heart&lt;/li&gt;&lt;li&gt;🩸 Blood Vessels&lt;/li&gt;&lt;li&gt;🫁 Lungs&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Explore each highlighted area to uncover everything happening inside the body!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Continue →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialActivity&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="18" name="TutorialActivity" tags="" position="975,225" size="100,100">&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 3: Complete an Activity&lt;/h2&gt;&lt;p&gt;Select a body system to open an activity and discover what happens inside your body. Read the instructions carefully and choose the healthy actions or correct answers.&lt;/p&gt;&lt;p&gt;After each choice, Ruby will give you feedback explaining why your answer is correct and how it helps the body. Keep choosing the correct answers until you complete all the required choices for the activity!&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Remember, every correct choice brings you one step closer to completing your mission!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Continue →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialLessons&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
-&lt;/div&gt;</tw-passagedata><tw-passagedata pid="19" name="TutorialLessons" tags="" position="1100,225" size="100,100">&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 4: Discover What You&#39;ve Learned!&lt;/h2&gt;&lt;p&gt;Every completed activity unlocks a special lesson that explains the important information you&#39;ve discovered.&lt;/p&gt;&lt;p&gt;When every activity is completed, you unlock the scenario lesson, which brings everything together for a completed scenario.&lt;/p&gt;&lt;p&gt;Remember, you can return to unfinished scenarios anytime you&#39;d like&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Every activity is a new discovery, and every completed scenario brings you closer to understanding the amazing human body!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;🏠 Start Exploring!&quot;&gt;&gt;&lt;&lt;goto &quot;ScenarioMenu&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+/* TUTORIAL */</tw-passagedata><tw-passagedata pid="15" name="TutorialRuby" tags="" position="600,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Meet Ruby, Your Little Guide!&lt;/h2&gt;&lt;p&gt;I&#39;m a red blood cell, and I&#39;m part of your body&#39;s amazing circulatory system.&lt;/p&gt;&lt;p&gt;My job is to travel around your body, carrying oxygen to the places that need it. I travel through blood vessels, pass by the heart, and visit different parts of the body every day!&lt;/p&gt;&lt;p&gt;Together, we&#39;ll explore different body systems and discover how they work together to keep us healthy.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Are you ready to explore the body with me?&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Let&#39;s Go! →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialScenario&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="16" name="TutorialScenario" tags="" position="725,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 1: Choose a Scenario&lt;/h2&gt;&lt;p&gt;A scenario is a real situation that helps us understand how the human body works and how our everyday choices can affect our health.&lt;/p&gt;&lt;p&gt;Each scenario contains several activities. By completing these activities, you&#39;ll discover how different parts of the body work together in each scenario.&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Your mission is to explore the scenario and help me discover what is happening inside the body!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Continue →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialBodyMap&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="17" name="TutorialBodyMap" tags="" position="850,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 2: Explore Body Map&lt;/h2&gt;&lt;p&gt;Once you choose a scenario, you&#39;ll see a map of the human body.&lt;/p&gt;&lt;p&gt;Each circle represents a body system in your scenario and dims when its activity is complete.&lt;/p&gt;&lt;ul&gt;&lt;li&gt;🧠 Brain&lt;/li&gt;&lt;li&gt;🩸 Blood Cells&lt;/li&gt;&lt;li&gt;❤️ Heart&lt;/li&gt;&lt;li&gt;🩸 Blood Vessels&lt;/li&gt;&lt;li&gt;🫁 Lungs&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;&lt;strong&gt;Explore each highlighted area to uncover everything happening inside the body!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Continue →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialActivity&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="18" name="TutorialActivity" tags="" position="975,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 3: Complete an Activity&lt;/h2&gt;&lt;p&gt;Select a body system to open an activity and discover what happens inside your body. Read the instructions carefully and choose the healthy actions or correct answers.&lt;/p&gt;&lt;p&gt;After each choice, Ruby will give you feedback explaining why your answer is correct and how it helps the body. Keep choosing the correct answers until you complete all the required choices for the activity!&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Remember, every correct choice brings you one step closer to completing your mission!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;Continue →&quot;&gt;&gt;&lt;&lt;goto &quot;TutorialLessons&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;</tw-passagedata><tw-passagedata pid="19" name="TutorialLessons" tags="" position="1100,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+&lt;div class=&quot;tutorial-panel&quot;&gt;&lt;h2&gt;Step 4: Discover What You&#39;ve Learned!&lt;/h2&gt;&lt;p&gt;Every completed activity unlocks a special lesson that explains the important information you&#39;ve discovered.&lt;/p&gt;&lt;p&gt;When every activity is completed, you unlock the scenario lesson, which brings everything together for a completed scenario.&lt;/p&gt;&lt;p&gt;Remember, you can return to unfinished scenarios anytime you&#39;d like&lt;/p&gt;&lt;p&gt;&lt;strong&gt;Every activity is a new discovery, and every completed scenario brings you closer to understanding the amazing human body!&lt;/strong&gt;&lt;/p&gt;&lt;div class=&quot;tutorial-navigation&quot;&gt;&lt;&lt;button &quot;🏠 Start Exploring!&quot;&gt;&gt;&lt;&lt;goto &quot;ScenarioMenu&quot;&gt;&gt;&lt;&lt;/button&gt;&gt;&lt;/div&gt;
+&lt;/div&gt;
 &lt;/div&gt;
 
 
-/* NEW SCENARIO MENU */</tw-passagedata><tw-passagedata pid="20" name="ScenarioMenu" tags="" position="1225,225" size="100,100">&lt;div class=&quot;home-screen&quot;&gt;&lt;h1&gt;Choose Your Scenario&lt;/h1&gt;&lt;p&gt;Select a scenario to begin your adventure!&lt;/p&gt;&lt;div id=&quot;scenario-menu&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;&lt;script&gt;&gt;$(document).one(&quot;:passagedisplay&quot;, function () {setup.renderScenarioMenu(&quot;scenario-menu&quot;);});&lt;&lt;/script&gt;&gt;</tw-passagedata><tw-passagedata pid="21" name="ScenarioBodyMap" tags="" position="100,350" size="100,100">&lt;div class=&quot;home-screen&quot;&gt;&lt;div id=&quot;scenario-body-map&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+/* NEW SCENARIO MENU */</tw-passagedata><tw-passagedata pid="20" name="ScenarioMenu" tags="" position="1225,225" size="100,100">&lt;div class=&quot;phone&quot;&gt;&lt;div class=&quot;home-screen&quot;&gt;&lt;h1&gt;Choose Your Scenario&lt;/h1&gt;&lt;p&gt;Select a scenario to begin your adventure!&lt;/p&gt;&lt;div id=&quot;scenario-menu&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;&lt;script&gt;&gt;$(document).one(&quot;:passagedisplay&quot;, function () {setup.renderScenarioMenu(&quot;scenario-menu&quot;);});&lt;&lt;/script&gt;&gt;&lt;/div&gt;</tw-passagedata><tw-passagedata pid="21" name="ScenarioBodyMap" tags="" position="100,350" size="100,100">&lt;div class=&quot;phone&quot;&gt;\
+&lt;div class=&quot;home-screen&quot;&gt;&lt;div id=&quot;scenario-body-map&quot;&gt;&lt;/div&gt;&lt;p class=&quot;home-hint&quot;&gt;The highlighted body systems are involved in your selected scenario!&lt;/p&gt;&lt;/div&gt;
 
 &lt;&lt;script&gt;&gt;
 $(document).one(&quot;:passagedisplay&quot;, function () {
     setup.renderScenarioBodyMap(&quot;scenario-body-map&quot;);
 });
 &lt;&lt;/script&gt;&gt;
-
+&lt;/div&gt;
 /*
 to run on webpage
 in terminal: npm run watch

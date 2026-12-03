@@ -717,6 +717,263 @@
         container.appendChild(returnLink);
     };
 
+    // Generates the menu for scenario selection
+    // setup.renderScenarioMenu = function (containerId) {
+
+    //     // Retrieve the scenario dictionary
+    //     var scenarios = setup.scenarios &&
+    //         setup.scenarios.bodyScenarios;
+
+    //     // Find the HTML container where the menu will appear
+    //     var container = document.getElementById(containerId);
+
+    //     if (!scenarios || !container) {
+    //         console.error("Could not render scenario menu.");
+    //         return;
+    //     }
+
+    //     // Access SugarCube variables
+    //     var variables = State.variables;
+
+    //     // Set the default selected tab
+    //     if (variables.scenarioTab === undefined) {
+    //         variables.scenarioTab = "new";
+    //     }
+
+    //     var tab = variables.scenarioTab;
+
+    //     // Separate scenarios into New and Completed lists
+    //     var newScenarios = [];
+    //     var completedScenarios = [];
+
+    //     Object.keys(scenarios).forEach(function (scenarioId) {
+
+    //         var scenario = scenarios[scenarioId];
+
+    //         // Check whether all activities in this scenario are completed
+    //         var isCompleted =
+    //             setup.checkScenarioCompletion(scenarioId) ||
+    //             variables.replayingScenarioId === scenarioId;
+
+    //         if (isCompleted) {
+    //             completedScenarios.push({
+    //                 id: scenarioId,
+    //                 data: scenario
+    //             });
+    //         }
+    //         else {
+    //             newScenarios.push({
+    //                 id: scenarioId,
+    //                 data: scenario
+    //             });
+    //         }
+    //     });
+
+    //     // Choose the list for the selected tab
+    //     var visibleScenarios =
+    //         tab === "completed" ? completedScenarios : newScenarios;
+        
+    //     // Calculate the number of pages (three scenarios per page)
+    //     var scenariosPerPage = 3;
+    //     var pageCount = Math.max(
+    //         1,
+    //         Math.ceil(visibleScenarios.length / scenariosPerPage)
+    //     );
+
+    //     // Set the default page
+    //     if (variables.scenarioPage === undefined) {
+    //         variables.scenarioPage = 1;
+    //     }
+
+    //     var page = variables.scenarioPage;
+
+    //     // Keep the selected page within the available range
+    //     if (page < 1) {
+    //         page = 1;
+    //     }
+
+    //     if (page > pageCount) {
+    //         page = pageCount;
+    //     }
+
+    //     variables.scenarioPage = page;
+
+    //     // Select the scenarios to display on this page
+    //     var start = (page - 1) * scenariosPerPage;
+
+    //     var scenariosToDisplay = visibleScenarios.slice(
+    //         start,
+    //         start + scenariosPerPage
+    //     );
+
+    //     // Clear the existing menu
+    //     container.replaceChildren();
+
+    //     // Set menu CSS classes
+    //     var wrapper = container;
+    //     wrapper.className = "activity-page scenario-menu";
+
+    //     // Create New and Completed tabs
+    //     var tabs = document.createElement("div");
+    //     tabs.className = "activity-tabs";
+
+    //     ["completed", "new"].forEach(function (tabName) {
+
+    //         var link = document.createElement("a");
+    //         link.href = "#";
+
+    //         link.textContent =
+    //             tabName === "completed" ? "Completed" : "New";
+
+    //         // Highlight the currently selected tab
+    //         if (tabName === tab) {
+    //             link.classList.add("active");
+    //         }
+
+    //         link.addEventListener("click", function (event) {
+    //             event.preventDefault();
+
+    //             variables.scenarioTab = tabName;
+    //             variables.scenarioPage = 1;
+
+    //             // Return to the scenario menu to refresh the cards
+    //             Engine.play("ScenarioMenu");
+    //         });
+
+    //         tabs.appendChild(link);
+    //     });
+
+    //     wrapper.appendChild(tabs);
+
+    //     // Create the scenario card list
+    //     var list = document.createElement("div");
+    //     list.className = "activity-list";
+
+    //     // Create a card for each scenario in the selected tab
+    //     scenariosToDisplay.forEach(function (item) {
+
+    //         var scenarioId = item.id;
+    //         var scenario = item.data;
+
+    //         // Create the scenario card
+    //         var card = document.createElement("div");
+    //         card.className = "activity-card";
+
+    //         var isCompleted =
+    //             setup.checkScenarioCompletion(scenarioId) ||
+    //             variables.replayingScenarioId === scenarioId;
+
+    //         // Style completed scenario cards
+    //         if (isCompleted) {
+    //             card.classList.add("completed");
+    //         }
+
+    //         // Add the scenario title
+    //         var title = document.createElement("h3");
+    //         title.textContent = scenario.title;
+    //         card.appendChild(title);
+
+    //         // Add the scenario description
+    //         var description = document.createElement("p");
+    //         description.textContent = scenario.description;
+    //         card.appendChild(description);
+
+    //         // Display completion status
+    //         if (isCompleted) {
+    //             var completedLabel = document.createElement("span");
+    //             completedLabel.className = "completed-label";
+    //             completedLabel.textContent = "✓ Completed  ";
+    //             card.appendChild(completedLabel);
+    //         }
+
+    //         // Create the Choose or Replay Scenario link
+    //         var choose = document.createElement("a");
+    //         choose.href = "#";
+
+    //         choose.textContent = isCompleted
+    //             ? "↻ Replay Scenario"
+    //             : "Choose Scenario →";
+
+    //         choose.addEventListener("click", function (event) {
+    //             event.preventDefault();
+
+    //             // Remember which scenario the player selected
+    //             variables.selectedScenarioId = scenarioId;
+
+    //             // Check whether this scenario is already being replayed
+    //             var replayAlreadyInProgress =
+    //                 variables.replayingScenarioId === scenarioId;
+
+    //             // Only reset progress when STARTING a new replay
+    //             if (isCompleted && !replayAlreadyInProgress) {
+
+    //                 // Remember that this scenario is being replayed
+    //                 variables.replayingScenarioId = scenarioId;
+
+    //                 // Reset all activities belonging to this scenario
+    //                 scenario.activities.forEach(function (activityId) {
+
+    //                     var result = setup.getScenarioActivity(activityId);
+
+    //                     if (!result) {
+    //                         return;
+    //                     }
+
+    //                     var activityKey =
+    //                         result.category + "." + activityId;
+
+    //                     if (variables.activityProgress &&
+    //                         variables.activityProgress[activityKey]) {
+
+    //                         variables.activityProgress[activityKey].completed = false;
+    //                         variables.activityProgress[activityKey].correctChoices = [];
+    //                     }
+    //                 });
+    //             }
+
+    //             // Go to the scenario body map passage
+    //             Engine.play("ScenarioBodyMap");
+    //         });
+
+    //         card.appendChild(choose);
+
+    //         // Add the card to the scenario list
+    //         list.appendChild(card);
+    //     });
+
+    //     wrapper.appendChild(list);
+
+    //     // Create pagination controls
+    //     var pagination = document.createElement("div");
+    //     pagination.className = "activity-pagination";
+
+    //     // Generate page buttons
+    //     for (var pageNumber = 1; pageNumber <= pageCount; pageNumber++) {
+    //         (function (number) {
+
+    //             var link = document.createElement("a");
+    //             link.href = "#";
+    //             link.textContent = String(number);
+
+    //             // Highlight the current page
+    //             if (number === page) {
+    //                 link.classList.add("active");
+    //             }
+
+    //             link.addEventListener("click", function (event) {
+    //                 event.preventDefault();
+
+    //                 variables.scenarioPage = number;
+    //                 Engine.play("ScenarioMenu");
+    //             });
+
+    //             pagination.appendChild(link);
+
+    //         })(pageNumber);
+    //     }
+
+    //     wrapper.appendChild(pagination);
+    // };    
     setup.renderScenarioMenu = function (containerId) {
 
         var container = document.getElementById(containerId);
@@ -734,7 +991,7 @@
         var scenarios = setup.scenarios.bodyScenarios;
 
         // Number of scenarios displayed per page
-        var scenariosPerPage = 2;
+        var scenariosPerPage = 3;
 
         // Current tab and page
         var currentTab = "new";
@@ -844,9 +1101,13 @@
                 title.textContent = scenario.title;
                 card.appendChild(title);
 
-                // Display video if available, otherwise display description
-                if (scenario.video)
-                {
+                // Scenario description
+                var description = document.createElement("p");
+                description.textContent = scenario.description;
+                card.appendChild(description);
+
+                // Scenario video
+                if (scenario.video) {
 
                     var video = document.createElement("video");
 
@@ -857,18 +1118,6 @@
                     video.className = "scenario-video";
 
                     card.appendChild(video);
-
-                }
-                else
-                {
-
-                    var description = document.createElement("p");
-
-                    description.textContent = scenario.description;
-                    description.className = "scenario-description";
-
-                    card.appendChild(description);
-
                 }
 
                 // Completed label
@@ -1055,14 +1304,6 @@
         // Create the body map
         var bodyMap = document.createElement("div");
         bodyMap.className = "body-map";
-
-        // Add the human body image underneath the circles
-        var bodyImage = document.createElement("img");
-        bodyImage.src = "../../img/education/HumanBody.png";
-        bodyImage.alt = "Outline of the human body";
-        bodyImage.className = "body-map-image";
-
-        bodyMap.appendChild(bodyImage);
 
         // Map activity categories to body map circles
         var bodySystems = {

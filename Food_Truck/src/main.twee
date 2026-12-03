@@ -1,17 +1,23 @@
+:: PhoneBackground [widget]
+<<widget "phoneBackground">>\
+<img class="phone-background" src="../../img/diet/FoodTruckBG.webp" width="760" height="421" alt="" decoding="async">\
+<</widget>>
+
 :: Start
 <div class="phone start-screen">\
     <h1>Food Truck</h1>\
     <p>Serve customers, prepare delicious meals, and grow your food truck.</p>\
-    <img class="start-icon" src="../images/FoodTruckICON.jpeg" alt="Food truck icon">\
+    <img class="start-icon" src="../../img/diet/FoodTruckICON.png" width="208" height="208" alt="Food truck icon" decoding="async">\
     <div class="action-button start-actions">\
         <<button "Start Day" "ChooseMenu">><<run FoodTruck.endTutorial()>><<run FoodTruck.beginMenuSelection()>><</button>>\
         <<button "Play Tutorial" "TakeOrderScreen">><<run FoodTruck.startTutorial()>><</button>>\
-        <<button "Toggle Debug Mode" "Start">><<run FoodTruck.toggleDebugMode()>><</button>>\
+        <!-- <<button "Toggle Debug Mode" "Start">><<run FoodTruck.toggleDebugMode()>><</button>> -->\
     </div>\
 </div>\
 
 :: ChooseMenu
 <div class="phone">\
+    <<phoneBackground>>\
     <div class="HUD">\
         <span><strong>Day:</strong> $currentDay</span>\
     </div>\
@@ -37,15 +43,20 @@
 
 :: TakeOrderScreen
 <div class="phone">\
+    <<phoneBackground>>\
     <div class="HUD">\
         <span><strong>Day:</strong> $currentDay</span> |\
         <span><strong>Orders Left:</strong> $numOrders</span> |\
         <span><strong>Completed:</strong> $dayScore</span>\
     </div>\
     <hr>\
+    <<set _customerOrder = FoodTruck.getActiveOrder()>>\
     <section class="customer-panel">\
         <div class="customer-window">\
-            <div class="customer-face" role="img" aria-label="Placeholder customer face">🙂</div>\
+            <img class="customer-background" src="../../img/diet/ParkBG.webp" width="660" height="369" alt="" decoding="async">\
+            <<if _customerOrder>>\
+                <div class="customer-face" role="img" aria-label="<<print _customerOrder.custName>>"><span class="customer-face-emoji"><<print FoodTruck.customerEmoji(_customerOrder.custName)>></span></div>\
+            <</if>>\
         </div>\
     </section>\
     <div class="ticket-row">\
@@ -95,6 +106,7 @@
 
 :: DayTally
 <div class="phone day-tally-screen">\
+    <<phoneBackground>>\
     <section class="day-tally-box">\
         <h2>Customer Satisfaction</h2>\
         <p class="tally-stars" aria-label="Customer satisfaction: $satisfactionScore out of 5 stars"><<print FoodTruck.starRating($satisfactionScore)>></p>\
@@ -112,7 +124,8 @@
 </div>
 
 :: AssemblyStation
-<div class="phone">\
+<div class="phone assembly-screen">\
+    <<phoneBackground>>\
     <div class="HUD">\
         <span><strong>Day:</strong> $currentDay</span> |\
         <span><strong>Orders Left:</strong> $numOrders</span> |\
@@ -158,7 +171,8 @@
 </div>
 
 :: PrepareIngredient
-<div class="phone">\
+<div class="phone preparation-screen">\
+    <<phoneBackground>>\
     <div class="HUD">\
         <span><strong>Day:</strong> $currentDay</span> |\
         <span><strong>Orders Left:</strong> $numOrders</span> |\
@@ -167,10 +181,19 @@
     <hr>\
     <<activeTicket>>\
     <<if $pendingIngredient>>\
-        <div class="ticket-box">\
-            <h3>Prepare $pendingIngredient.name</h3>\
+        <div class="ticket-box preparation-summary">\
+            <h3>Prepare $pendingIngredient.name:\
+                <<if $pendingMethod>>\
+                    <<if $pendingMethod.type === "healthy">>\
+                        <span class="cooking-method-type healthy">Healthy choice!</span>\
+                    <<else>>\
+                        <span class="cooking-method-type unhealthy">Unhealthy choice</span>\
+                    <</if>>\
+                <</if>>\
+            </h3>\
             <<if $pendingMethod>>\
-                <p>Method: $pendingMethod.label</p>\
+                <p style="margin-bottom: 8px;">Method: $pendingMethod.label</p>\
+                <p class="preparation-reason">$pendingMethod.reason</p>\
             <<else>>\
                 <p>Choose a preparation method:</p>\
             <</if>>\
@@ -181,11 +204,14 @@
                 <<button `FoodTruck.methodLabel($methodOrder[1], 1)` "PrepareIngredient">><<run FoodTruck.chooseMethod($methodOrder[1])>><</button>>\
             </div>\
         <<else>>\
-            <div class="prep-feedback <<if $pendingMethod.type === 'healthy'>>healthy<<else>>unhealthy<</if>>" role="note">\
-                <strong><<if $pendingMethod.type === "healthy">>Healthy choice!<<else>>Unhealthy choice<</if>></strong>\
-                <p>$pendingMethod.reason</p>\
+            <div id="prep-action" class="prep-action">\
+                <p class="prep-action-label"></p>\
+                <button type="button" class="prep-action-pad">\
+                    <img class="prep-action-background" src="../../img/diet/CuttingBoard.webp" width="660" height="434" alt="" decoding="async">\
+                    <span class="prep-action-icon"></span>\
+                </button>\
+                <div class="prep-action-progress"><div class="prep-action-fill"></div></div>\
             </div>\
-            <div id="prep-action" class="prep-action"></div>\
             <div class="action-button">\
                 <button type="button" id="prep-continue" disabled>Continue to Cooking</button>\
             </div>\
@@ -201,6 +227,7 @@
 :: CookingMinigame
 <<run FoodTruck.updateCookingMarkerSpeed()>>\
 <div class="phone">\
+    <<phoneBackground>>\
     <div class="HUD">\
         <span><strong>Day:</strong> $currentDay</span> |\
         <span><strong>Orders Left:</strong> $numOrders</span> |\
@@ -244,6 +271,7 @@
 
 :: CookingResult
 <div class="phone">\
+    <<phoneBackground>>\
     <div class="HUD">\
         <span><strong>Day:</strong> $currentDay</span> |\
         <span><strong>Orders Left:</strong> $numOrders</span> |\
@@ -252,11 +280,19 @@
     <hr>\
     <<if $cookingResult>>\
         <div class="cooking-result-box">\
-            <h2 class="cooking-doneness">$cookingResult.doneness!</h2>\
+            <<if $cookingResult.doneness === "Raw">>\
+                <h2 class="cooking-doneness raw">Cooked $cookingResult.doneness...</h2>\
+            <<elseif $cookingResult.doneness === "Perfect">>\
+                <h2 class="cooking-doneness perfect">Cooked $cookingResult.doneness!</h2>\
+            <<else>>\
+                <h2 class="cooking-doneness overcooked">$cookingResult.doneness...</h2>\
+            <</if>>\
             <div class="cooking-ingredient" role="img" aria-label="$cookingResult.ingredient"><<print $pendingIngredient.img>></div>\
-            <p class="cooking-method-type <<if $cookingResult.healthy>>healthy<<else>>unhealthy<</if>>">\
-                <<if $cookingResult.healthy>>Healthy<<else>>Unhealthy<</if>>\
-            </p>\
+            <<if $cookingResult.healthy>>\
+                <p class="cooking-method-type healthy">Healthy</p>\
+            <<else>>\
+                <p class="cooking-method-type unhealthy">Unhealthy</p>\
+            <</if>>\
             <p class="cooking-preparation">Preparation method: $cookingResult.method</p>\
         </div>\
     <<else>>\

@@ -1,0 +1,14 @@
+{
+  "name": "tweehelloworld",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "tweego -o dist/while_you_wait.html src/",
+    "watch": "nodemon --watch src --ext tw,js --exec \"npm run build\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

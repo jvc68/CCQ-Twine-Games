@@ -178,6 +178,8 @@ Medical Bingo
 
 :: AnswerQuestion
 <<set $isCorrect = ($userAnswer === $randomQuestion.answer)>>\
+<<set $selectedPosition = BingoGame.getRandomPosition()>>\
+<<run BingoGame.markPosition($selectedPosition)>>\
 <<if $isCorrect>>\
     <<goto "Explanation Positive">>\
 <<else>>\
@@ -200,7 +202,6 @@ Medical Bingo
                 </h2>\
             </div>\
             <<button "View Board">>\
-                <<run BingoGame.markPosition($selectedPosition)>>\
                 <<if BingoGame.checkBingo()>>\
                     <<goto "Congratulations">>\
                 <<else>>\
@@ -228,7 +229,6 @@ Medical Bingo
                 </h2>\
             </div>\
             <<button "View Board">>\
-                <<run BingoGame.markPosition($selectedPosition)>>\
                 <<if BingoGame.checkBingo()>>\
                     <<goto "Congratulations">>\
                 <<else>>\
@@ -262,6 +262,19 @@ Medical Bingo
     </div>
 </div>
 
+:: BingoVideo
+<div class="phone">\
+    <div class="screen">\
+        <h1>Get Your Bingo Number</h1>\
+        <p id="videoHint">Tap the video to play it.</p>\
+        <video id="bingoVideo" class="bingo-video" src="assets/AdobeStock_646352899-1.mp4" playsinline preload="auto" onclick="if (this.paused) { this.play(); }" onplay="document.getElementById('videoHint').style.display='none'" onended="BingoGame.videoFinished()" onerror="document.getElementById('videoFallback').style.display='block'"></video>\
+        <div id="videoFallback" style="display:none">\
+            <p>The video couldn't be loaded.</p>\
+            <button data-passage="Tasks">Continue</button>\
+        </div>\
+        <button data-passage="Home" class="exit-btn">Exit to Home</button>\
+    </div>\
+</div>\
 
 :: BingoBoard
 <<nobr>>
@@ -269,31 +282,25 @@ Medical Bingo
     <div class="bingo-game">
         <h1>Good Luck!</h1>
         <div class="bingo-board">
-            <!-- Column headers -->
             <div class="bingo-header">B</div>
             <div class="bingo-header">I</div>
             <div class="bingo-header">N</div>
             <div class="bingo-header">G</div>
             <div class="bingo-header">O</div>
-            <!-- Generate all 25 bingo positions -->
             <<for _i = 0; _i < 25; _i++>>
                 <<if _i === 12>>
-                    <button class="bingo-cell free marked"
-                        data-index="12"
-                        disabled>
-                        FREE
-                    </button>
+                    <div class="bingo-cell free marked">FREE</div>
                 <<elseif $markedPositions.includes(_i)>>
-                    <<print '<button class="bingo-cell marked" data-index="' + _i + '">' + $bingoNumbers[_i] + '</button>'>>
+                    <div class="bingo-cell marked"><<print $bingoNumbers[_i]>></div>
                 <<else>>
-                    <<print '<button class="bingo-cell" data-index="' + _i + '">' + $bingoNumbers[_i] + '</button>'>>
+                    <div class="bingo-cell"><<print $bingoNumbers[_i]>></div>
                 <</if>>
             <</for>>
         </div>
-        <button class="bingo-reset non-bingo-btn"
-            onclick="BingoGame.resetBoard()">
-            Reset Board
-        </button>
+        <<if $unmarkedPositions.length > 0>>
+            <button class="non-bingo-btn" data-passage="BingoVideo">Get Bingo Number</button>
+        <</if>>
+        <button class="bingo-reset non-bingo-btn" onclick="BingoGame.resetBoard()">Reset Board</button>
         <button data-passage="Home" class="exit-btn">Exit to Home</button>
     </div>
 </div>

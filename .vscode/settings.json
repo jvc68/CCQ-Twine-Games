@@ -2,6 +2,5 @@
 	"twee3LanguageTools.storyformat.current": "sugarcube-2",
 	"twineTweeLanguage.project.downloadStoryFormat": false,
 	"twineTweeLanguage.project.create": false,
-	"liveServer.settings.port": 5501,
-	"livePreview.defaultPreviewPath": "/Vascular_Village_Stories_Education/dist/index.html"
+	"liveServer.settings.port": 5501
 }

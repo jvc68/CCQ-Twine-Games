@@ -105,10 +105,10 @@ body {
     align-items: center;
     justify-content: center;
     padding: 0;
-    cursor: pointer;
-    transition: transform .12s, background .12s;
+    cursor: default;
+    user-select: none;
 }
-.bingo-cell:hover:not(.free):not(.marked) { transform: scale(1.06); background: #fff; }
+/* delete: .bingo-cell:hover:not(.free):not(.marked) { ... } */
 
 .bingo-cell.marked {
     background: #fde725;
@@ -118,7 +118,6 @@ body {
 
 .bingo-cell.free {
     background: #5ec962;
-    cursor: default;
     font-size: 1.1rem;
 }
 
@@ -502,4 +501,18 @@ body {
   color: #153b27;
   font-weight: 700;
   font-size: .8rem;
+}
+
+/* ---------- Bingo number video ---------- */
+.bingo-video {
+  width: 100%;
+  border-radius: 16px;
+  background: #000;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,.3);
+}
+
+#videoHint {
+  margin: 0;
+  font-weight: 700;
 }
