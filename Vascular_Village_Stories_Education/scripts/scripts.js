@@ -1058,7 +1058,7 @@
 
         // Add the human body image underneath the circles
         var bodyImage = document.createElement("img");
-        bodyImage.src = "../scenarioVideos/HumanBody.png";
+        bodyImage.src = "../../img/education/HumanBody.png";
         bodyImage.alt = "Outline of the human body";
         bodyImage.className = "body-map-image";
 

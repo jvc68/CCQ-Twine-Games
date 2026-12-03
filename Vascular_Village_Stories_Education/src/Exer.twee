@@ -15,7 +15,7 @@ Education Game
 <div class="tutorial-panel"><h3>Welcome to Vascular Village Stories!</h3><p>Meet Ruby, your guide on an amazing adventure inside the human body! 🔬</p>
     <video
         class="scenario-video"
-        src="../scenarioVideos/welcomeMessage.mp4"
+        src="../../img/education/welcomeMessage.mp4"
         controls
         playsinline
         preload="metadata">
