@@ -517,3 +517,76 @@ body {
   margin: 0;
   font-weight: 700;
 }
+
+/* ---------- Reset confirmation box ---------- */
+.reset-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 25px;
+  background: rgba(0, 0, 0, .6);
+  border-radius: inherit;
+}
+
+.reset-box {
+  width: 100%;
+  padding: 22px 18px;
+  background: #f4f1d8;
+  color: #1d1d1d;
+  border: 3px solid #fde725;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .4);
+}
+
+.reset-box h2 {
+  margin: 0 0 10px;
+  color: #440154;
+}
+
+.reset-box p {
+  margin: 0 0 18px;
+  line-height: 1.3;
+}
+
+.reset-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.phone .reset-box button {
+  flex: 1;
+  font-size: .95rem;
+  padding: .6em 1em;
+}
+
+.phone .reset-box button.reset-cancel {
+  background: #fff;
+  color: #1d1d1d;
+  border-color: #3b528b;
+}
+
+.phone .reset-box button.reset-confirm {
+  background: #21918c;
+  color: #fff;
+}
+
+/* ---------- Multiple choice answer options ---------- */
+.answer-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+/* Keep the custom task input white when focused */
+.phone .add-task input,
+.phone .add-task input:hover,
+.phone .add-task input:focus {
+  background-color: #fff;
+  color: #1d1d1d;
+}

@@ -54,19 +54,6 @@ function generateBoardNumbers() {
 
     return shuffled;
 }
-// Find the current game day.
-// A new game day begins at 5 AM local time.
-function getGameDay() {
-    const now = new Date();
-
-    if (now.getHours() < 5) {
-        now.setDate(now.getDate() - 1);
-    }
-
-    return now.getFullYear() + "-" +
-        (now.getMonth() + 1) + "-" +
-        now.getDate();
-}
 
 // Keep only custom tasks that haven't been completed yet.
 function getUncompletedCustomTasks(customTasks, completedTasks) {
@@ -78,7 +65,6 @@ function getUncompletedCustomTasks(customTasks, completedTasks) {
 
 function createDefaultState(customTasks = []) {
     return {
-        gameDay: getGameDay(),
         markedPositions: [],
         usedQuestions: [],
         completedTasks: [],
@@ -103,29 +89,17 @@ function loadState() {
         try {
             const data = JSON.parse(saved);
 
-            // Preserve custom tasks across daily resets.
-            const customTasks = Array.isArray(data.customTasks)
-                ? data.customTasks
-                : [];
+            gameState = {
+                ...createDefaultState(),
+                ...data
+            };
 
-            if (data.gameDay === getGameDay()) {
-                gameState = {
-                    ...createDefaultState(customTasks),
-                    ...data
-                };
-
-                if (!Array.isArray(gameState.boardNumbers) ||
-                    gameState.boardNumbers.length !== 25) {
-                    gameState.boardNumbers = generateBoardNumbers();
-                }
-            } else {
-                gameState = createDefaultState(customTasks);
-                saveState();
+            if (!Array.isArray(gameState.boardNumbers) ||
+                gameState.boardNumbers.length !== 25) {
+                gameState.boardNumbers = generateBoardNumbers();
             }
         } catch (error) {
-            gameState = createDefaultState(
-                getUncompletedCustomTasks(customTasks, data.completedTasks)
-            );
+            gameState = createDefaultState();
             saveState();
         }
     } else {
@@ -332,55 +306,75 @@ window.BingoGame = {
         ];
     },
 
-    // Reset daily game progress.
+    // Show the confirmation box over the game.
     resetBoard: function () {
+        // Don't stack multiple boxes.
+        if (document.getElementById("reset-overlay")) {
+            return;
+        }
 
+        const overlay = document.createElement("div");
+        overlay.id = "reset-overlay";
+        overlay.className = "reset-overlay";
+        overlay.innerHTML = `
+            <div class="reset-box" role="alertdialog" aria-modal="true"
+                 aria-labelledby="reset-title" aria-describedby="reset-msg">
+                <h2 id="reset-title">Reset Game?</h2>
+                <p id="reset-msg">
+                    Your bingo board, tasks, and questions will be reset.
+                    This can't be undone.
+                </p>
+                <div class="reset-actions">
+                    <button type="button" class="reset-cancel">Cancel</button>
+                    <button type="button" class="reset-confirm">Confirm</button>
+                </div>
+            </div>
+        `;
+
+        const close = () => overlay.remove();
+
+        // Cancel: just close the box.
+        overlay.querySelector(".reset-cancel").onclick = close;
+
+        // Confirm: close the box, then reset everything.
+        overlay.querySelector(".reset-confirm").onclick = () => {
+            close();
+            this.performReset();
+        };
+
+        // Clicking the dark area outside the box also cancels.
+        overlay.addEventListener("click", (event) => {
+            if (event.target === overlay) {
+                close();
+            }
+        });
+
+        (document.querySelector(".phone") || document.body)
+            .appendChild(overlay);
+
+        overlay.querySelector(".reset-cancel").focus();
+    },
+
+    // The actual reset (only runs after Confirm).
+    performReset: function () {
         // Keep only custom tasks that were never completed.
         const customTasks = getUncompletedCustomTasks(
             gameState.customTasks,
             gameState.completedTasks
         );
 
-        // Generate a completely new game state and board.
         gameState = createDefaultState(customTasks);
-        // ...rest unchanged
 
         gameWon = false;
 
         saveState();
-
-        // Update SugarCube variables.
         this.syncToStory();
 
         State.variables.selectedPosition = -1;
         State.variables.randomQuestion = null;
         State.variables.userAnswer = null;
 
-        // Return to the board.
         Engine.play("BingoBoard");
-    },
-
-
-    // Schedule the next 5 AM reset.
-    scheduleDailyReset: function () {
-        const now = new Date();
-        const nextReset = new Date(now);
-
-        nextReset.setHours(5, 0, 0, 0);
-
-        if (now >= nextReset) {
-            nextReset.setDate(nextReset.getDate() + 1);
-        }
-
-        const delay = nextReset.getTime() - now.getTime();
-
-        setTimeout(() => {
-            if (getGameDay() !== gameState.gameDay) {
-                this.resetBoard();
-            }
-
-            this.scheduleDailyReset();
-        }, delay);
     }
 };
 
@@ -388,7 +382,4 @@ gameWon = BingoGame.checkBingoBoard();
 
 // Load saved game progress when the story starts.
 BingoGame.syncToStory();
-
-// Start the daily reset timer.
-BingoGame.scheduleDailyReset();
 
