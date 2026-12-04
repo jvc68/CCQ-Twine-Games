@@ -10,7 +10,7 @@
     // initialize our library collection
     setup.activityLibraries = setup.activityLibraries || {};
 
-    
+
     // Find an activity in one of the activity dictionaries.
     // category: which dictionary to search
     // activityId: which activity to retrieve
@@ -113,7 +113,7 @@
             // create continue HTML <button>
             var nextButton = document.createElement("button");
             nextButton.type = "button";
-            
+
             // set button text to textContent from dictionary OR fallback
             nextButton.textContent =
                 activity.continueLabel || "Continue";
@@ -131,8 +131,7 @@
             container.appendChild(nextButton);
         }
         // if activity isnt complete
-        else 
-        {
+        else {
             // create HTML p block
             var hint = document.createElement("p");
 
@@ -146,7 +145,7 @@
         }
     };
 
-    
+
 
 
     // prevents duplicate correct choice ID's from being added
@@ -319,9 +318,9 @@
             container.appendChild(back);
         }
     };
-    
 
-  
+
+
     // Generates the menu for a body system
     setup.renderActivityMenu = function (category, containerId) {
 
@@ -407,7 +406,7 @@
             }
 
             var activityKey = category + "." + item.activityId;
-            
+
             var progress = variables.activityProgress &&
                 variables.activityProgress[activityKey];
 
@@ -617,7 +616,7 @@
         back.appendChild(backLink);
         wrapper.appendChild(back);
     };
-    
+
     setup.renderLessonLearned = function (containerId) {
 
         // Find the container where the lesson will be displayed
@@ -716,7 +715,7 @@
 
         container.appendChild(returnLink);
     };
- 
+
     setup.renderScenarioMenu = function (containerId) {
 
         var container = document.getElementById(containerId);
@@ -845,8 +844,7 @@
                 card.appendChild(title);
 
                 // Scenario description or video
-                if (scenario.video)
-                {
+                if (scenario.video) {
                     var video = document.createElement("video");
 
                     video.src = scenario.video;
@@ -856,8 +854,7 @@
                     video.className = "scenario-video";
                     card.appendChild(video);
                 }
-                else
-                {
+                else {
                     var description = document.createElement("p");
                     description.textContent = scenario.description;
                     description.className = "scenario-description";
@@ -1009,9 +1006,9 @@
         // Initial display
         renderScenarios();
 
-    };   
+    };
 
-    
+
     // Generates the body map for the selected scenario
     setup.renderScenarioBodyMap = function (containerId) {
 
@@ -1091,7 +1088,7 @@
 
         scenario.activities.forEach(function (activityId) {
 
-             var result = setup.getScenarioActivity(activityId);
+            var result = setup.getScenarioActivity(activityId);
 
             if (!result) {
                 console.error("Could not find scenario activity:", activityId);
@@ -1185,7 +1182,7 @@
 
         container.appendChild(bodyMap);
 
-        
+
         // Check whether all scenario activities are completed
         var scenarioCompleted = setup.checkScenarioCompletion(scenarioId);
 
@@ -1226,7 +1223,7 @@
     };
 
 
-    
+
     // Find an activity across all body-system dictionaries
     setup.getScenarioActivity = function (activityId) {
 
@@ -1252,7 +1249,7 @@
         return null;
     };
 
-    
+
     // Retrieves or creates progress for a scenario
     setup.getScenarioProgress = function (scenarioId) {
 
